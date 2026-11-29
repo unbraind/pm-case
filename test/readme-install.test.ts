@@ -4,10 +4,21 @@ import test from 'node:test';
 
 const readme = readFileSync('README.md', 'utf8').replaceAll('\r\n', '\n');
 const sections = readme.split(/^## /m);
-const install = sections.find(section => section.startsWith('Install\n')) ?? '';
-const maintainer = sections.find(section => section.startsWith('Optional maintainer workflow\n')) ?? '';
+const installHeading = 'Install';
+const maintainerHeading = 'Optional maintainer workflow';
+const install = sections.find(section => section.startsWith(`${installHeading}\n`)) ?? '';
+const maintainer = sections.find(section => section.startsWith(`${maintainerHeading}\n`)) ?? '';
+
+/** Require one consumer section followed by one maintainer section. */
+function assertInstallSectionOrder(documentSections: readonly string[]): void {
+  const installHeadings = documentSections
+    .map(section => section.split('\n', 1)[0])
+    .filter(heading => heading === installHeading || heading === maintainerHeading);
+  assert.deepEqual(installHeadings, [installHeading, maintainerHeading], 'Install must appear once and before the optional maintainer workflow');
+}
 
 test('Install opens with complete npm and Bun registry journeys in a fresh project', () => {
+  assertInstallSectionOrder(sections);
   const blocks = [...install.matchAll(/^```sh\n([\s\S]*?)^```$/gm)].map(match => match[1].trim().split('\n'));
   for (const [index, installCommand, host] of [
     [0, 'npm install', 'npx --no-install pm'],
@@ -26,6 +37,24 @@ test('Install opens with complete npm and Bun registry journeys in a fresh proje
   assert.match(install, /`pm install npm:@unbrained\/pm-case`/);
   for (const runner of ['', 'npx --package @unbrained/pm-cli ', 'bunx --bun --package @unbrained/pm-cli ']) {
     assert.ok(install.includes(`\`${runner}pm package install npm:@unbrained/pm-case\``));
+  }
+});
+
+test('installation section order rejects every earlier maintainer placement and ambiguous headings', () => {
+  const withoutMaintainer = sections.filter(section => section !== maintainer);
+  const installIndex = withoutMaintainer.indexOf(install);
+  const orderError = { message: /Install must appear once and before the optional maintainer workflow/ };
+  for (let index = 1; index <= withoutMaintainer.length; index++) {
+    const reordered = withoutMaintainer.toSpliced(index, 0, maintainer);
+    if (index <= installIndex) {
+      assert.throws(() => assertInstallSectionOrder(reordered), orderError, `maintainer position ${index}`);
+    } else {
+      assert.doesNotThrow(() => assertInstallSectionOrder(reordered), `maintainer position ${index}`);
+    }
+  }
+  for (const section of [install, maintainer]) {
+    assert.throws(() => assertInstallSectionOrder(sections.filter(entry => entry !== section)), orderError);
+    assert.throws(() => assertInstallSectionOrder([...sections, section]), orderError);
   }
 });
 
