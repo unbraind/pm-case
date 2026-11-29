@@ -8,6 +8,15 @@ const installHeading = 'Install';
 const maintainerHeading = 'Optional maintainer workflow';
 const install = sections.find(section => section.startsWith(`${installHeading}\n`)) ?? '';
 const maintainer = sections.find(section => section.startsWith(`${maintainerHeading}\n`)) ?? '';
+const registryExamples = [
+  ['npm install', 'npx --no-install pm'],
+  ['bun add', 'bunx --bun --no-install pm'],
+].map(([installCommand, host]) => [
+  `${installCommand} @unbrained/pm-case @unbrained/pm-cli`,
+  `${host} init demo --defaults --agent-guidance skip --no-merge-fence`,
+  `${host} package install ./node_modules/@unbrained/pm-case`,
+  `${host} case --help`,
+]);
 
 /** Require one consumer section followed by one maintainer section. */
 function assertInstallSectionOrder(documentSections: readonly string[]): void {
@@ -17,26 +26,54 @@ function assertInstallSectionOrder(documentSections: readonly string[]): void {
   assert.deepEqual(installHeadings, [installHeading, maintainerHeading], 'Install must appear once and before the optional maintainer workflow');
 }
 
+/** Collect fenced examples in source order, independent of their highlighting labels. */
+function fencedExamples(source: string): string[][] {
+  const blocks: string[][] = [];
+  let opening: { marker: string; contentStart: number } | undefined;
+  for (const fence of source.matchAll(/^ {0,3}(\x60{3,}|~{3,})([^\n]*)$/gm)) {
+    const [, marker, info] = fence;
+    if (!opening) {
+      if (marker[0] === '~' || !info.includes('\x60')) {
+        opening = { marker, contentStart: fence.index + fence[0].length + 1 };
+      }
+    } else if (marker.startsWith(opening.marker) && info.trim() === '') {
+      blocks.push(source.slice(opening.contentStart, fence.index).trim().split('\n'));
+      opening = undefined;
+    }
+  }
+  if (opening) blocks.push(source.slice(opening.contentStart).trim().split('\n'));
+  return blocks;
+}
+
+/** Check the first two examples against the complete registry journeys. */
+function assertRegistryExamples(source: string): void {
+  assert.deepEqual(fencedExamples(source).slice(0, 2), registryExamples, 'The first two fenced examples must be the npm and Bun registry journeys');
+}
+
 test('Install opens with complete npm and Bun registry journeys in a fresh project', () => {
   assertInstallSectionOrder(sections);
-  const blocks = [...install.matchAll(/^```sh\n([\s\S]*?)^```$/gm)].map(match => match[1].trim().split('\n'));
-  for (const [index, installCommand, host] of [
-    [0, 'npm install', 'npx --no-install pm'],
-    [1, 'bun add', 'bunx --bun --no-install pm'],
-  ] as const) {
-    assert.deepEqual(blocks[index], [
-      `${installCommand} @unbrained/pm-case @unbrained/pm-cli`,
-      `${host} init demo --defaults --agent-guidance skip --no-merge-fence`,
-      `${host} package install ./node_modules/@unbrained/pm-case`,
-      `${host} case --help`,
-    ]);
-  }
+  assertRegistryExamples(sections.slice(0, sections.indexOf(install) + 1).join('## '));
   assert.match(install, /fresh project/i);
   assert.doesNotMatch(install, /unpublished|after (?:public )?publication/i);
   assert.match(install, /no standalone executable/i);
   assert.match(install, /`pm install npm:@unbrained\/pm-case`/);
   for (const runner of ['', 'npx --package @unbrained/pm-cli ', 'bunx --bun --package @unbrained/pm-cli ']) {
     assert.ok(install.includes(`\`${runner}pm package install npm:@unbrained/pm-case\``));
+  }
+});
+
+test('registry example order includes fences with any highlighting label or marker', () => {
+  const sh = '```';
+  const [npmExample, bunExample] = registryExamples.map(commands => [sh + 'sh', ...commands, sh].join('\n'));
+  const orderError = { message: /The first two fenced examples must be the npm and Bun registry journeys/ };
+  for (const [fence, info] of [
+    [sh, 'bash'], [sh, 'shell'], [sh, 'zsh'], [sh, ''], [sh, 'console'],
+    [sh + '`', ' language=sh'], ['~~~', 'bash'], ['  ~~~~~', ''],
+  ]) {
+    const archive = [fence + info, 'git clone https://github.com/unbraind/pm-case.git', 'npm pack', fence].join('\n');
+    assert.throws(() => assertRegistryExamples([archive, npmExample, bunExample].join('\n\n')), orderError);
+    assert.throws(() => assertRegistryExamples([npmExample, archive, bunExample].join('\n\n')), orderError);
+    assert.doesNotThrow(() => assertRegistryExamples(registryExamples.map(commands => [fence + info, ...commands, fence].join('\n')).join('\n\n')));
   }
 });
 
