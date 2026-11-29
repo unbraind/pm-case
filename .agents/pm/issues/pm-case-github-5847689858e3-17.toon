@@ -6,8 +6,21 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-case#17","github_author:unbraind"
 created_at: "2026-11-16T10:36:58Z"
-updated_at: "2026-11-19T11:44:25.976Z"
+updated_at: "2026-11-29T11:36:11.674Z"
 author: pm-github
+comments[6]{created_at,author,text}:
+  "2026-11-29T11:09:59.101Z",codex-agent,"Reproduced against both published tarballs and the GitHub-rendered default branch. Version 2026.11.6 calls itself unpublished. Version 2026.11.26 and main still put source packing before registry consumers. Main already selects the actual npm pack filename. Verify live registry journeys, move maintainer material together, and regression-test the published README contract."
+  "2026-11-29T11:13:18.274Z",codex-agent,"Fresh non-Git npm and Bun projects installed registry PM Case 2026.11.26 and PM CLI 2026.11.29, initialized separate trackers, installed the extension and exposed case commands. Verified the scoped archive against npm SHA-512. Tested global SDK installs, isolated npx and bunx host invocations, direct registry activation and its deprecated install alias. Both direct package runners refuse a standalone invocation as expected. The previously failed archive check already uses a changed candidate version on main."
+  "2026-11-29T11:14:42.776Z",codex-agent,"Revert proof in disposable copies: with the base README restored, all 3 new document tests failed; restoring the proposed README passed 3/3. Six narrower mutations each failed the named test: archive-first command, missing Bun activation, missing npm: prefix, standalone-executable claim, unlabelled maintainer workflow, and missing npm publication check. The linked test command also passed. Current registry metadata still serves the archive-first README; after merge check rendered main, then inspect the next actually published version and its tarball against the release tag."
+  "2026-11-29T11:16:09.990Z",codex-agent,"A seventh mutation reinstated the unpublished claim while leaving the quickstarts intact; the registry test alone failed and restoration passed 3/3. The exact optional maintainer shell block also passed from a clean candidate checkout staged as version 2099.1.2: it installed the real emitted tarball, activated the extension, verified the version, and shipped a byte-identical README. Both live registries used the same npm artifact through their respective npm and Bun consumers; each selected all four cases and produced a TOON packet. The 36 targeted docs, identity metadata, privacy, pack and review tests passed with zero skips."
+  "2026-11-29T11:21:15.063Z",codex-agent,"Both package managers used one public npm registry. The no-Git packed acceptance passed 1/1 with 62 PM commands per manager, all seven domain commands, both wire formats and SDK/CLI checks under exact Node 22.19.0 and 26.13.0. Typecheck and lint passed. Identity and privacy checked 132 tracked files with zero violations. The isolated tracker health passed 10 checks and native validation passed; the default home inherits the known pm-github host-version skew already tracked by pm-case-health-skew. GitHub rendered the proposed ordering through its Markdown API. The registry metadata README and the latest published tarball README were byte-identical and archive-first."
+  "2026-11-29T11:36:08.149Z",codex-agent,"Repository revert acceptance passed at CI quick depth: 73/73 mutations failed and recovered, including hard-coding the archive filename and dropping its build prerequisites, plus 4 linked build proofs and 3 wrong-error-code proofs. No runtime sources, coverage thresholds or workflows changed. No other component showed this README-order defect. Returning the imported issue to open for review and the future publication check."
+files[1]{path,scope}:
+  test/readme-install.test.ts,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/readme-install.test.ts,project,120,codex-agent,"2026-11-29T11:13:30.638Z",local_mutation,docs/readme-leads-with-registry-install
+docs[1]{path,scope}:
+  README.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-11-16T10:36:58Z"

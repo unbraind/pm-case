@@ -6,32 +6,9 @@ Constrained combinatorial test design as durable agent context. An agent can res
 
 ## Install
 
-The npm package is `@unbrained/pm-case`. The pm extension identity and catalog display name remain `pm-case`; existing `pm case` commands do not change. The homepage remains <https://github.com/unbraind/pm-case#readme>.
+In a fresh project with Node 22.19 or newer, install `@unbrained/pm-case` and the PM CLI from the npm registry. Choose one of the two examples below. Each installs the packages, initializes a tracker, then activates the `pm-case` extension in that tracker. The extension has no standalone executable. Run its commands through `pm case`.
 
-To evaluate a source commit, start in a clean checkout. The archive is a newly built review archive. Use a maintainer-supplied copy and its matching SHA-256 receipt when verifying bytes from an earlier run.
-
-The commands pack the checkout and install the archive in a fresh temporary directory so `pm init` provisions a new tracker.
-
-```sh
-(
-  npm ci || exit 1
-  tarball=$(npm pack --silent) && test -n "$tarball" && test -f "$tarball" || exit 1
-  packed_version=$(node -p 'require("./package.json").version') || exit 1
-  archive="$(pwd)/$tarball"
-  consumer=$(mktemp -d -t pm-case.XXXXXX) && test -n "$consumer" && cd "$consumer" || exit 1
-  npm install "$archive" @unbrained/pm-cli@2026.11.5 || exit 1
-  npx --no-install pm init demo --defaults --agent-guidance skip --no-merge-fence || exit 1
-  npx --no-install pm package install ./node_modules/@unbrained/pm-case || exit 1
-  npx --no-install pm case --help || exit 1
-  installed_version=$(node -p 'require("./node_modules/@unbrained/pm-case/package.json").version') || exit 1
-  test "$installed_version" = "$packed_version" || {
-    printf 'Expected version %s, installed %s.\n' "$packed_version" "$installed_version" >&2
-    exit 1
-  }
-)
-```
-
-Install from the npm registry in a fresh project. Choose the npm or Bun commands.
+**npm**
 
 ```sh
 npm install @unbrained/pm-case @unbrained/pm-cli
@@ -40,6 +17,8 @@ npx --no-install pm package install ./node_modules/@unbrained/pm-case
 npx --no-install pm case --help
 ```
 
+**Bun**
+
 ```sh
 bun add @unbrained/pm-case @unbrained/pm-cli
 bunx --bun --no-install pm init demo --defaults --agent-guidance skip --no-merge-fence
@@ -47,30 +26,16 @@ bunx --bun --no-install pm package install ./node_modules/@unbrained/pm-case
 bunx --bun --no-install pm case --help
 ```
 
-With a host already installed and a tracker initialized, registry activation is:
+### Existing tracker
 
-```sh
-pm install npm:@unbrained/pm-case
-pm case --help
-```
+With the PM CLI on your path, run `pm package install npm:@unbrained/pm-case`, then `pm case --help`. The `npm:` prefix tells PM to fetch from the registry. The shorter `pm install npm:@unbrained/pm-case` is a deprecated alias.
 
-The `npm:` prefix selects the registry; bare `pm install @unbrained/pm-case` is interpreted as a local source by the pinned host. npm or Bun installation alone does not activate the extension.
+You can also run the host through either package runner in an initialized tracker.
 
-For a global SDK installation, use npm or Bun.
+- With npx, run `npx --package @unbrained/pm-cli pm package install npm:@unbrained/pm-case`.
+- With bunx, run `bunx --bun --package @unbrained/pm-cli pm package install npm:@unbrained/pm-case`.
 
-```sh
-npm i -g @unbrained/pm-case
-bun add -g @unbrained/pm-case
-```
-
-This extension has no standalone executable: `npx @unbrained/pm-case` and `bunx @unbrained/pm-case` cannot run it directly. Invoke the host instead in an initialized tracker:
-
-```sh
-npx --package @unbrained/pm-cli pm install npm:@unbrained/pm-case
-bunx --bun --package @unbrained/pm-cli pm install npm:@unbrained/pm-case
-```
-
-Node 22.19 or newer is required. Packed acceptance exercises npm, Bun, npx and native bunx in fresh projects, including SDK creation and writes, with Git absent from `PATH`.
+For a global SDK installation, choose `npm i -g @unbrained/pm-case` or `bun add -g @unbrained/pm-case`. Activate the extension separately in each tracker where you use its commands.
 
 ## Commands
 
@@ -195,16 +160,9 @@ V1 deliberately supports strengths 1 and 2. Three-way exhaustive reference suite
 
 The ten questions use 14 calls, 42044 delivered bytes versus 97937 baseline bytes: 57.07% fewer. The largest serialized page is 3836 bytes. Every page is below 1600 estimated tokens.
 
-Automated npm publication requires the maintainer to configure a GitHub Actions
-[trusted publisher](https://docs.npmjs.com/trusted-publishers/) for this repository
-with workflow filename `release.yml` and select `npm publish` under **Allowed actions**.
-Trusted publishers created after September 3, 2026 default to
-`npm stage publish` only. `PM_RELEASE_APPROVED=true` gates daily and manual
-releases on `main`. The trusted publisher authorizes the workflow to publish to npm through OIDC.
-
 ## Without git
 
-All seven domain commands, the SDK and native history work in a plain tracker with Git absent. Git is needed only for development provenance, source acquisition and future repository release workflows. No hosted service, subprocess, network, model call or side database is used by the domain implementation.
+All seven domain commands, the SDK and native history work in a plain tracker with Git absent. Git is needed only for development provenance, source acquisition and repository release workflows. No hosted service, subprocess, network, model call or side database is used by the domain implementation.
 
 ## Limits, privacy and exits
 
@@ -220,4 +178,38 @@ Text is inert data. The SDK secret scanner and bounded validation reject credent
 | 4 | Revision, operation or cursor conflict |
 | 5 | Unsupported backend, permission, incomplete read, I/O or unknown outcome |
 
-Development: `npm run release:check` and `bun run release:check`. Coverage policy is exactly 100% statements, branches, functions and lines across every shipped runtime module, with no ignores. Tests use real temporary SDK trackers, an independent exhaustive oracle, 500 seeded operation sequences, 24 proposal/apply sequences, competing writes at every boundary, two OS writers and hard crash recovery. Five behavioral reverts run only in disposable copies. Packed acceptance installs its own archive and verifies supplied-archive selection for publishing; it does not establish that the separately created release archive is identical. Release publishing stays approval-gated; this task does not publish.
+## Optional maintainer workflow
+
+To review a source commit before publication, start in a clean checkout. The archive is a newly built review archive. Use a maintainer-supplied copy and its matching SHA-256 receipt when verifying bytes from an earlier run.
+
+The commands pack the checkout and install the archive in a fresh temporary directory so `pm init` provisions a new tracker.
+
+```sh
+(
+  npm ci || exit 1
+  tarball=$(npm pack --silent) && test -n "$tarball" && test -f "$tarball" || exit 1
+  packed_version=$(node -p 'require("./package.json").version') || exit 1
+  archive="$(pwd)/$tarball"
+  consumer=$(mktemp -d -t pm-case.XXXXXX) && test -n "$consumer" && cd "$consumer" || exit 1
+  npm install "$archive" @unbrained/pm-cli@2026.11.5 || exit 1
+  npx --no-install pm init demo --defaults --agent-guidance skip --no-merge-fence || exit 1
+  npx --no-install pm package install ./node_modules/@unbrained/pm-case || exit 1
+  npx --no-install pm case --help || exit 1
+  installed_version=$(node -p 'require("./node_modules/@unbrained/pm-case/package.json").version') || exit 1
+  test "$installed_version" = "$packed_version" || {
+    printf 'Expected version %s, installed %s.\n' "$packed_version" "$installed_version" >&2
+    exit 1
+  }
+)
+```
+
+Run `npm run release:check` and `bun run release:check` for prepublication validation. Coverage policy is exactly 100% statements, branches, functions and lines across every shipped runtime module, with no ignores. Tests use real temporary SDK trackers, an independent exhaustive oracle, 500 seeded operation sequences, 24 proposal/apply sequences, competing writes at every boundary, two OS writers and hard crash recovery. Behavioral reverts run in disposable copies. Packed acceptance installs its own archive and verifies supplied-archive selection for publishing; it does not establish that the separately created release archive is identical.
+
+Automated npm publication requires the maintainer to configure a GitHub Actions
+[trusted publisher](https://docs.npmjs.com/trusted-publishers/) for this repository
+with workflow filename `release.yml` and select `npm publish` under **Allowed actions**.
+Trusted publishers created after September 3, 2026 default to
+`npm stage publish` only. `PM_RELEASE_APPROVED=true` gates daily and manual
+releases on `main`. The trusted publisher authorizes the workflow to publish to npm through OIDC.
+
+After merging a README change, check the Install section in the [rendered GitHub README](https://github.com/unbraind/pm-case#readme). After the next publication, open the released version on the [npm package page](https://www.npmjs.com/package/@unbrained/pm-case) and check that its README also opens with the npm and Bun examples. Compare `package/README.md` in that version’s registry tarball with the README at the release tag.
