@@ -4,11 +4,13 @@
 
 ### Dependencies
 
-- Bump @types/node
+- Bump @types/node from 26.6.6 to 26.6.11 in the dependencies group ([#49](https://github.com/unbraind/pm-case/pull/49))
 
 ## 2026.11.29 - 2026-11-29
 
-No changes.
+### Fixed
+
+- Make the published PM Case README lead with registry installation ([pm-case-github-5847689858e3-17](https://github.com/unbraind/pm-case/blob/main/.agents/pm/issues/pm-case-github-5847689858e3-17.toon))
 
 ## 2026.11.26 - 2026-11-26
 
