@@ -36,13 +36,22 @@ test('one captured artifact supports npm Bun npx bunx and SDK with Git absent', 
     const bunMetadata = JSON.parse(execute('tar', ['-xOf', join(bunPack, packed[0].filename), 'package/package.json'], process.cwd(), env));
     assert.equal(bunMetadata.name, packed[0].name);
     const archive = join(root, packed[0].filename); const sha256 = createHash('sha256').update(readFileSync(archive)).digest('hex');
+    const npmMetadata = JSON.parse(execute('tar', ['-xOf', archive, 'package/package.json'], process.cwd(), env));
+    const npmManifest = JSON.parse(execute('tar', ['-xOf', archive, 'package/manifest.json'], process.cwd(), env));
+    const peerRange = npmMetadata.peerDependencies['@unbrained/pm-cli'];
+    assert.match(peerRange, /^>=\d+\.\d+\.\d+$/u);
+    assert.equal(bunMetadata.peerDependencies['@unbrained/pm-cli'], peerRange);
+    const floor = peerRange.slice(2);
+    assert.equal(npmManifest.pm_min_version, floor);
+    const hostAtFloor = `@unbrained/pm-cli@${floor}`;
     const bin = join(root, 'bin'); mkdirSync(bin); const bun = tools.get('bun')!;
     for (const [name, target] of [['sh', '/bin/sh'], ['node', process.execPath], ['bun', bun], ['bunx', bun]]) symlinkSync(target, join(bin, name));
     for (const name of ['npm', 'npx']) symlinkSync(tools.get(name)!, join(bin, name));
     const journeys: { manager: string; commands: number; runtime: string; exact_runtimes: string[] }[] = [];
     for (const manager of ['npm', 'bun']) {
       const cwd = join(root, manager); mkdirSync(cwd); writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'case-consumer', version: '1.0.0', private: true, type: 'module' }));
-      execute(manager, manager === 'npm' ? ['install', '--ignore-scripts', '--no-audit', '--no-fund', archive, '@unbrained/pm-cli@2026.11.5'] : ['add', '--ignore-scripts', archive, '@unbrained/pm-cli@2026.11.5'], cwd, env);
+      execute(manager, manager === 'npm' ? ['install', '--ignore-scripts', '--no-audit', '--no-fund', archive, hostAtFloor] : ['add', '--ignore-scripts', archive, hostAtFloor], cwd, env);
+      assert.equal(JSON.parse(readFileSync(join(cwd, 'node_modules/@unbrained/pm-cli/package.json'), 'utf8')).version, floor);
       assert.equal(JSON.parse(readFileSync(join(cwd, 'node_modules/@unbrained/pm-case/package.json'), 'utf8')).name, '@unbrained/pm-case');
       const safe = { ...env, PM_PATH: join(cwd, '.agents/pm'), PM_AUTHOR: 'consumer', PATH: bin, GIT_CEILING_DIRECTORIES: root, HOME: join(root, 'isolated-home') }; mkdirSync(safe.HOME, { recursive: true });
       const runner = manager === 'npm' ? 'npx' : 'bunx'; const prefix = manager === 'npm' ? ['--no-install', 'pm'] : ['--bun', '--no-install', 'pm']; let commands = 0;
@@ -51,6 +60,8 @@ test('one captured artifact supports npm Bun npx bunx and SDK with Git absent', 
       run(['init', 'packed', '--defaults', '--agent-guidance', 'skip', '--no-merge-fence']); run(['package', 'install', './node_modules/@unbrained/pm-case']); assert.equal(JSON.parse(readFileSync(join(cwd, '.agents/pm/extensions/pm-case/manifest.json'), 'utf8')).name, 'pm-case'); run(['case', '--help']);
       assert.ok(JSON.parse(run(['contracts', '--json', '--output-budget', 'unbounded'])));
       const birthInput = JSON.stringify({ title: 'Public finite inputs', model: model() });
+      const refusedCreate = run(['case', 'create', '--id', 'host-refused', '--op', 'birth', '--input', '-', '--output-budget', '1', '--json'], birthInput, 2);
+      assert.equal(JSON.parse(refusedCreate).code, 'read_output_surface_unsupported');
       for (const label of ['~...', '$HOME..', ['', 'mnt', 'c', 'Users', 'public'].join('/') + '..']) {
         const privateModel = model(); privateModel.factors[0].label = label;
         for (const format of [[], ['--json']]) {

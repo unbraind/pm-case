@@ -6,7 +6,7 @@ Constrained combinatorial test design as durable agent context. An agent can res
 
 ## Install
 
-In a fresh project with Node 22.19 or newer, install `@unbrained/pm-case` and the PM CLI from the npm registry. Choose one of the two examples below. Each installs the packages, initializes a tracker, then activates the `pm-case` extension in that tracker. The extension has no standalone executable. Run its commands through `pm case`.
+In a fresh project with Node 22.19 or newer, install `@unbrained/pm-case` and `@unbrained/pm-cli` 2026.11.24 or newer from the npm registry. Choose one of the two examples below. Each installs the packages, initializes a tracker, then activates the `pm-case` extension in that tracker. The extension has no standalone executable. Run its commands through `pm case`.
 
 **npm**
 
@@ -53,7 +53,9 @@ Every command defaults to TOON and accepts `--json`. Inputs are inline JSON or `
 
 Use `packet --cursor CURSOR --limit 5` for subsequent pages. Cursors bind the owner revision, ordering and page size. A changed revision or query refuses with `stale_cursor`. Each page reports total, returned, omitted, previously returned and remaining rows. `output_complete` means the current envelope contains the entire scope; the last page can still omit earlier rows. `next_cursor: null` means there are no later rows.
 
-`--budget` and `--cursor` are package compatibility flags. The pinned host validates native `--output-cursor` before producer dispatch and cannot accept this package's cursor. Supported native read budget/limit controls are consumed without shadowing them; conflicting package/native flags and generic projections refuse. Prefer package flags for complete envelope receipts. A small budget returns a measured `minimum_usable_budget`; a null minimum requires a narrower query. Mutation result budgets are checked before any write. Large coverage/proposal results can require a larger budget, fewer proposed cases, or the paginated packet.
+The host classifies `case propose`, `case coverage`, `case explain` and `case packet` as read surfaces. All four accept `--output-budget`. Packet also accepts `--output-limit` as its page size. Case protects the complete evidence in each producer envelope and refuses generic projections and conflicting native/package options. Resume a packet using its `next_cursor` and the package `--cursor` flag. The host rejects that producer token under `--output-cursor`.
+
+The host refuses universal read-output controls on `case create`, `case select` and `case record` with `read_output_surface_unsupported` (exit 2). Use the package `--budget` for pre-write receipt fitting or a complete read envelope. A small budget returns a measured `minimum_usable_budget`. A null minimum requires a narrower query. Large coverage or proposal results can require a larger budget, fewer proposed cases, or the paginated packet.
 
 Create input example (the references below are synthetic; replace them with reviewed public source snapshots):
 
@@ -191,7 +193,7 @@ The commands pack the checkout and install the archive in a fresh temporary dire
   packed_version=$(node -p 'require("./package.json").version') || exit 1
   archive="$(pwd)/$tarball"
   consumer=$(mktemp -d -t pm-case.XXXXXX) && test -n "$consumer" && cd "$consumer" || exit 1
-  npm install "$archive" @unbrained/pm-cli@2026.11.5 || exit 1
+  npm install "$archive" @unbrained/pm-cli@2026.11.24 || exit 1
   npx --no-install pm init demo --defaults --agent-guidance skip --no-merge-fence || exit 1
   npx --no-install pm package install ./node_modules/@unbrained/pm-case || exit 1
   npx --no-install pm case --help || exit 1

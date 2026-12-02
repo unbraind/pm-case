@@ -38,7 +38,7 @@ After reading the owner, identical replay lookup precedes revision conflict dete
 
 Stale writes never auto-rebase. A caller rereads and consciously retries; concurrent identical operations reconcile to their original receipt. The original committed result stays separate from the current read-back revision. Interrupted callers reconcile by operation key: committed, not committed, or outcome unknown. Unknown requires inspection, not a fresh-key retry. Keys are retained to capacity, never evicted. Tests inject competitors and interruptions at each read/guard/update/receipt boundary and exercise independent OS writers and hard exits.
 
-Directory and injected real-native-client conformance are certified locally. `PmClientOptions` in SDK 2026.11.5 accepts tracker/cwd/author/noExtensions, without a generic database transport option; native authoritative provider extraction and conformance remain upstream issues 1399, 1587 and 1588. Unsupported capability assertions or missing native methods refuse before storage access. No remote/database certification is inferred.
+Directory and injected real-native-client conformance are certified locally. The tested SDK's `PmClientOptions` accepts tracker/cwd/author/noExtensions, without a generic database transport option; native authoritative provider extraction and conformance remain upstream issues 1399, 1587 and 1588. Unsupported capability assertions or missing native methods refuse before storage access. No remote/database certification is inferred.
 
 ## Output and budgets
 
@@ -46,7 +46,7 @@ All seven commands share their SDK kernels, strict nested schemas and one versio
 
 Packets paginate selected cases, uncovered tuples and excluded tuples in deterministic order, 20 rows by default, range 1–100. Cursors bind exact owner revision, query/page size and ordering. Every page retains a full-population summary. `returned + omitted = total`; `previously_returned + returned + remaining = total`. Full output completeness and exhausted continuation are separate facts.
 
-SDK 2026.11.5 `ExtensionCommandReadOutput` exposes `row_keys` only, with no producer continuation callback. Packed consumers verify native cursor rejection before extension dispatch. Distinct package `--cursor`/`--budget` controls preserve the producer contract; conflicting native/package options refuse. Final scoped renderers refuse native compaction or byte overflow. Native producer parity remains tracked in `pm-case-native-output`; the fallback is shipped and tested.
+Case requires `@unbrained/pm-cli` 2026.11.24 or newer. The host registers `case propose`, `case coverage`, `case explain` and `case packet` as singleton read surfaces. They accept the host budget, and packet accepts the host limit. Case owns the complete envelope and producer cursor, and validates incompatible projection requests. Use the package `--cursor` for the packet's `next_cursor`. The host refuses read controls on `case create`, `case select` and `case record` with `read_output_surface_unsupported` before dispatch. The package `--budget` still reserves the write receipt before any mutation. Final scoped renderers refuse native compaction or byte overflow. Native producer parity remains tracked in `pm-case-native-output`.
 
 ## Resource and privacy boundaries
 
