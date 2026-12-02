@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2026.12.2 - 2026-12-02
 
 ### Dependencies
 
-- Bump cross-spawn from 7.0.6 to 7.1.2
+- Bump cross-spawn from 7.0.6 to 7.1.2 ([#56](https://github.com/unbraind/pm-case/pull/56))
 - Bump eslint from 10.15.0 to 10.16.0 in the dependencies group ([#53](https://github.com/unbraind/pm-case/pull/53))
 
 ## 2026.11.30 - 2026-11-30
