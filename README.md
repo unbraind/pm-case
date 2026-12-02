@@ -6,7 +6,7 @@ Constrained combinatorial test design as durable agent context. An agent can res
 
 ## Install
 
-In a fresh project with Node 22.19 or newer, install `@unbrained/pm-case` and the PM CLI from the npm registry. Choose one of the two examples below. Each installs the packages, initializes a tracker, then activates the `pm-case` extension in that tracker. The extension has no standalone executable. Run its commands through `pm case`.
+In a fresh project with Node 22.19 or newer, install `@unbrained/pm-case` and `@unbrained/pm-cli` 2026.11.24 or newer from the npm registry. Choose one of the two examples below. Each installs the packages, initializes a tracker, then activates the `pm-case` extension in that tracker. The extension has no standalone executable. Run its commands through `pm case`.
 
 **npm**
 
@@ -193,7 +193,7 @@ The commands pack the checkout and install the archive in a fresh temporary dire
   packed_version=$(node -p 'require("./package.json").version') || exit 1
   archive="$(pwd)/$tarball"
   consumer=$(mktemp -d -t pm-case.XXXXXX) && test -n "$consumer" && cd "$consumer" || exit 1
-  npm install "$archive" @unbrained/pm-cli@2026.11.5 || exit 1
+  npm install "$archive" @unbrained/pm-cli@2026.11.24 || exit 1
   npx --no-install pm init demo --defaults --agent-guidance skip --no-merge-fence || exit 1
   npx --no-install pm package install ./node_modules/@unbrained/pm-case || exit 1
   npx --no-install pm case --help || exit 1

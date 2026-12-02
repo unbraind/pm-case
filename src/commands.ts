@@ -30,7 +30,7 @@ export async function inputJson(value: unknown, source: AsyncIterable<Uint8Array
 /** Dispatch all CLI operations through the same public SDK kernels. */
 export async function runCommand(command: string, ctx: CommandHandlerContext): Promise<unknown> {
   try {
-    insist(ctx.sdk !== undefined, 'backend_unsupported', 'Host did not supply a native SDK client', 'Use pm-cli 2026.11.5 or a conforming authorized host');
+    insist(ctx.sdk !== undefined, 'backend_unsupported', 'Host did not supply a native SDK client', 'Use a supported pm-cli release or a conforming authorized host');
     const persisted = (await ctx.sdk.client.schemaListFields()).fields.find(field => field.key === 'case_state');
     insist(persisted === undefined || persisted.type === 'object', 'invalid_record', 'case_state has an incompatible schema');
     const host: Host = { client: persisted ? persistedSchemaPort(ctx.sdk.client) : ctx.sdk.client, fitOutputEnvelope: ctx.sdk.fitOutputEnvelope, capabilities: { native_item_cas: true, create_if_absent: true, provider: 'directory-host' }, normalizeId: async id => normalizeItemId(id, (await readSettings(ctx.pm_root)).id_prefix) };

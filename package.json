@@ -54,7 +54,7 @@
     "release:prepare-runtimes": "npm exec --yes --package=node@22.19.0 -- node -e 'require('\\''node:fs'\\'').appendFileSync(process.env.GITHUB_ENV,'\\''PM_CASE_NODE_22='\\''+process.execPath+'\\''\\n'\\'')' && npm exec --yes --package=node@26.13.0 -- node -e 'require('\\''node:fs'\\'').appendFileSync(process.env.GITHUB_ENV,'\\''PM_CASE_NODE_26='\\''+process.execPath+'\\''\\n'\\'')'"
   },
   "peerDependencies": {
-    "@unbrained/pm-cli": ">=2026.11.5"
+    "@unbrained/pm-cli": ">=2026.11.24"
   },
   "devDependencies": {
     "@babel/eslint-parser": "8.1.2",

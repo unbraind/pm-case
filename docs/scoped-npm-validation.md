@@ -11,12 +11,12 @@ Run with `export NODE_OPTIONS=--network-family-autoselection-attempt-timeout=500
 ```sh
 npm pack --ignore-scripts --json --pack-destination "$PROOF"
 bun pm pack --ignore-scripts --destination "$BUN_PACK" --quiet
-npm install --ignore-scripts --no-audit --no-fund "$TARBALL" @unbrained/pm-cli@2026.11.5
+npm install --ignore-scripts --no-audit --no-fund "$TARBALL" @unbrained/pm-cli@2026.11.24
 # In a separate fresh consumer directory:
-bun add --ignore-scripts "$TARBALL" @unbrained/pm-cli@2026.11.5
+bun add --ignore-scripts "$TARBALL" @unbrained/pm-cli@2026.11.24
 ```
 
-Both pack managers produce `unbrained-pm-case-2026.11.6.tgz` with npm identity `@unbrained/pm-case`. The installed package lives at `node_modules/@unbrained/pm-case`. Each consumer initializes a new tracker and follows the README's activation path:
+Both pack managers produce `unbrained-pm-case-<version>.tgz` with npm identity `@unbrained/pm-case`. The installed package lives at `node_modules/@unbrained/pm-case`. Each consumer initializes a new tracker and follows the README's activation path:
 
 ```sh
 npx --no-install pm init packed --defaults --agent-guidance skip --no-merge-fence

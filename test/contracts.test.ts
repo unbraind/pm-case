@@ -15,13 +15,18 @@ test('native harness exercises all seven commands with equivalent scoped JSON an
   /** Real native extension harness invocation using the shared authorized tracker. */
   const run = async (command: string, options: Record<string, unknown> = {}, global: Record<string, unknown> = {}) => { const value = await ext.runCommand({ command: `case ${command}`, args: ['corpus-cli'], options, global, pmRoot }); if (value.cause) throw value.cause; assert.equal(value.handled, true); return value.result as CaseResult; };
   /** Check all host shaping controls on a valid mutation before any package work runs. */
-  const assertHostRefusals = async (command: string, options: Record<string, unknown>) => {
+  const assertHostRefusals = async (command: string, options: Record<string, unknown>, afterRefusal?: () => Promise<void>) => {
     for (const global of [{ outputInclude: 'id' }, { outputLimit: 1 }, { outputBudget: '1600' }, { outputSession: 'x' }, { outputCursor: 'bad' }, { outputRowContract: true }]) {
       await assert.rejects(run(command, options, global), { code: 'read_output_surface_unsupported', exitCode: 2 });
+      await afterRefusal?.();
     }
   };
   const create = { id: 'corpus-cli', op: 'birth', input: JSON.stringify({ title: 'CLI suite', model: model() }) };
-  await assertHostRefusals('create', { ...create, id: 'corpus-refused' });
+  const refusedId = 'corpus-refused';
+  await assertHostRefusals('create', { ...create, id: refusedId }, async () => {
+    await assert.rejects(native.get(refusedId), hasCode('item_not_found'));
+    await assert.rejects(historyEvents(pmRoot, refusedId), { code: 'ENOENT' });
+  });
   const birth = await run('create', create); assert.equal(birth.ok, true);
   const plan = await run('propose', { maxCases: '32' }, { outputBudget: 'unbounded' }); assert.ok(plan.data && 'proposal' in plan.data);
   const selection = { op: 'plan', proposal: plan.data.proposal, revision: plan.revision, maxCases: '32' };
@@ -80,7 +85,9 @@ test('native harness exercises all seven commands with equivalent scoped JSON an
     ['packet', { limit: '1' }, { outputLimit: '2' }, 'invalid_input'], ['packet', { budget: '1600' }, { outputBudget: '1600' }, 'invalid_input'],
   ] as const) assert.equal((await run(command, options, global)).refusal?.code, code);
   await assert.rejects(native.get('corpus-refused'), hasCode('item_not_found'));
-  assert.equal((await runCommand('packet', { command: 'case packet', args: [], options: {}, global: {}, pm_root: pmRoot } as CommandHandlerContext) as CaseResult).refusal?.code, 'backend_unsupported');
+  const missingSdk = await runCommand('packet', { command: 'case packet', args: [], options: {}, global: {}, pm_root: pmRoot } as CommandHandlerContext) as CaseResult;
+  assert.equal(missingSdk.refusal?.code, 'backend_unsupported');
+  assert.equal(missingSdk.refusal?.remedy, 'Use a supported pm-cli release or a conforming authorized host');
 });
 test('stdin is bounded fatal UTF-8 JSON without executable expressions or side-file reads', async () => {
   /** A deterministic byte stream for malformed encoding boundary cases. */
