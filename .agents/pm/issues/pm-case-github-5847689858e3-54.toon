@@ -6,8 +6,25 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-case#54","github_author:unbraind"
 created_at: "2026-12-01T07:38:21Z"
-updated_at: "2026-12-01T21:15:07.572Z"
+updated_at: "2026-12-02T15:53:18.257Z"
 author: pm-github
+comments[4]{created_at,author,text}:
+  "2026-12-02T15:46:06.403Z",codex-agent,"The native seven-command test reproduced 0 of 1 on the #50 host pin, pm-cli 2026.11.28. Ordinary create succeeds, then the universal budget sent to the mutation receives read_output_surface_unsupported. Existing singleton read_output registrations already cover propose, coverage, explain and packet. Preserve that catalog and the complete-envelope policy. Test every writer against host controls separately from the package-budget safeguard."
+  "2026-12-02T15:48:49.711Z",codex-agent,"Ten disposable reversions produced the expected failures. Removing each of the four existing read declarations caused read_output_surface_unsupported. Adding a read declaration to each of create, select and record broke the typed refusal assertion. Restoring the universal budget to the package-fit test restored the original host refusal. Removing the command inventory independently from README and ARCHITECTURE failed the documentation test. The unchanged registered commands and documented controls passed both filtered tests after restoration. Invalid native budgets now test host admission separately from the same raw handler guards."
+  "2026-12-02T15:51:11.866Z",codex-agent,"All 46 named contract, documentation, package metadata and workflow tests passed in the linked scoped gate. Typecheck and lint passed. The existing singleton registrations and producer pagination policy are covered without changing runtime behavior."
+  "2026-12-02T15:53:13.671Z",codex-agent,"Packed acceptance passed 1 of 1 in real npm and Bun consumers using the existing minimum host, including CLI JSON/TOON, package cursors, budget refusals, and native SDK writes with Git absent. The candidate host is covered by the linked native contract tests."
+files[5]{path,scope}:
+  package-lock.json,project
+  package.json,project
+  src/commands.ts,project
+  test/contracts.test.ts,project
+  test/review.test.ts,project
+tests[2]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/contracts.test.ts test/corpus-privacy.test.ts test/pack-gate.test.ts test/package-metadata.test.ts test/readme-install.test.ts test/release-workflow.test.ts test/revert-seams.test.ts test/review-classes.test.ts test/review.test.ts test/workflow.test.ts,project,300,codex-agent,"2026-12-02T15:47:27.349Z",local_mutation,fix/declare-read-output-surfaces
+  node --test --test-concurrency=2 test/install.acceptance.ts,project,900,codex-agent,"2026-12-02T15:47:29.620Z",local_mutation,fix/declare-read-output-surfaces
+docs[2]{path,scope}:
+  ARCHITECTURE.md,project
+  README.md,project
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-01T07:38:21Z"

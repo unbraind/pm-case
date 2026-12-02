@@ -46,7 +46,7 @@ All seven commands share their SDK kernels, strict nested schemas and one versio
 
 Packets paginate selected cases, uncovered tuples and excluded tuples in deterministic order, 20 rows by default, range 1–100. Cursors bind exact owner revision, query/page size and ordering. Every page retains a full-population summary. `returned + omitted = total`; `previously_returned + returned + remaining = total`. Full output completeness and exhausted continuation are separate facts.
 
-SDK 2026.11.5 `ExtensionCommandReadOutput` exposes `row_keys` only, with no producer continuation callback. Packed consumers verify native cursor rejection before extension dispatch. Distinct package `--cursor`/`--budget` controls preserve the producer contract; conflicting native/package options refuse. Final scoped renderers refuse native compaction or byte overflow. Native producer parity remains tracked in `pm-case-native-output`; the fallback is shipped and tested.
+The host registers `case propose`, `case coverage`, `case explain` and `case packet` as singleton read surfaces. They accept the host budget, and packet accepts the host limit. Case owns the complete envelope and producer cursor, and validates incompatible projection requests. Use the package `--cursor` for the packet's `next_cursor`. The host refuses read controls on `case create`, `case select` and `case record` with `read_output_surface_unsupported` before dispatch. The package `--budget` still reserves the write receipt before any mutation. Final scoped renderers refuse native compaction or byte overflow. Native producer parity remains tracked in `pm-case-native-output`.
 
 ## Resource and privacy boundaries
 

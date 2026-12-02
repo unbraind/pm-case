@@ -64,6 +64,16 @@ test('stored owners remain readable across every SDK and CLI path without resubm
   });
 });
 
+test('Case docs identify the read commands and typed write boundary', async () => {
+  for (const name of ['README.md', 'ARCHITECTURE.md']) {
+    const text = await readFile(name, 'utf8');
+    assert.match(text, /`case propose`[^\n]*`case coverage`[^\n]*`case explain`[^\n]*`case packet`/);
+    assert.match(text, /`case create`[^\n]*`case select`[^\n]*`case record`[^\n]*`read_output_surface_unsupported`/);
+    assert.match(text, /`--cursor`/);
+    assert.match(text, /`--budget`/);
+  }
+});
+
 test('every documented local archive install has preceding build prerequisites and provenance', async () => {
   const text = await readFile('README.md', 'utf8');
   const installs = [...text.matchAll(/npm install (?:\.{1,2}\/[^\s`]+\.tgz|"\$archive")/g)]; assert.ok(installs.length > 0);

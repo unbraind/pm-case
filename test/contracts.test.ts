@@ -14,13 +14,30 @@ test('native harness exercises all seven commands with equivalent scoped JSON an
   for (const name of ['create','propose','select','record','coverage','explain','packet']) ext.assertCommandContract({ command: `case ${name}` }); ext.assertItemField({ name: 'case_state', type: 'object' }); ext.assertItemType({ name: 'CaseModel', folder: 'case-models' });
   /** Real native extension harness invocation using the shared authorized tracker. */
   const run = async (command: string, options: Record<string, unknown> = {}, global: Record<string, unknown> = {}) => { const value = await ext.runCommand({ command: `case ${command}`, args: ['corpus-cli'], options, global, pmRoot }); if (value.cause) throw value.cause; assert.equal(value.handled, true); return value.result as CaseResult; };
-  const birth = await run('create', { id: 'corpus-cli', op: 'birth', input: JSON.stringify({ title: 'CLI suite', model: model() }) }); assert.equal(birth.ok, true);
-  const plan = await run('propose', { maxCases: '32' }); assert.ok(plan.data && 'proposal' in plan.data);
-  const selected = await run('select', { op: 'plan', proposal: plan.data.proposal, revision: plan.revision, maxCases: '32' }); assert.equal(selected.ok, true);
-  const outcome = observation(plan.data.cases[0].case_id, 'first'); const first = await run('record', { op: 'first', revision: selected.revision, input: JSON.stringify({ outcome }) }); assert.equal(first.ok, true);
+  /** Check all host shaping controls on a valid mutation before any package work runs. */
+  const assertHostRefusals = async (command: string, options: Record<string, unknown>) => {
+    for (const global of [{ outputInclude: 'id' }, { outputLimit: 1 }, { outputBudget: '1600' }, { outputSession: 'x' }, { outputCursor: 'bad' }, { outputRowContract: true }]) {
+      await assert.rejects(run(command, options, global), { code: 'read_output_surface_unsupported', exitCode: 2 });
+    }
+  };
+  const create = { id: 'corpus-cli', op: 'birth', input: JSON.stringify({ title: 'CLI suite', model: model() }) };
+  await assertHostRefusals('create', { ...create, id: 'corpus-refused' });
+  const birth = await run('create', create); assert.equal(birth.ok, true);
+  const plan = await run('propose', { maxCases: '32' }, { outputBudget: 'unbounded' }); assert.ok(plan.data && 'proposal' in plan.data);
+  const selection = { op: 'plan', proposal: plan.data.proposal, revision: plan.revision, maxCases: '32' };
+  const beforeSelection = await historyEvents(pmRoot, 'corpus-cli');
+  await assertHostRefusals('select', selection);
+  assert.equal(await historyEvents(pmRoot, 'corpus-cli'), beforeSelection);
+  const selected = await run('select', selection); assert.equal(selected.ok, true);
+  const outcome = observation(plan.data.cases[0].case_id, 'first');
+  const record = { op: 'first', revision: selected.revision, input: JSON.stringify({ outcome }) };
+  const beforeRecord = await historyEvents(pmRoot, 'corpus-cli');
+  await assertHostRefusals('record', record);
+  assert.equal(await historyEvents(pmRoot, 'corpus-cli'), beforeRecord);
+  const first = await run('record', record); assert.equal(first.ok, true);
   assert.equal((await run('coverage', {}, { outputBudget: 'unbounded' })).ok, true);
   const tuple = (await casePacket(host, { id: 'corpus-cli', limit: 100 })).rows.find(row => row.kind === 'gap'); assert.ok(tuple && 'tuple_id' in tuple);
-  assert.equal((await run('explain', { tuple: tuple.tuple_id })).ok, true);
+  assert.equal((await run('explain', { tuple: tuple.tuple_id }, { outputBudget: 'unbounded' })).ok, true);
   const page = await run('packet', { limit: '1' }); assert.ok(page.next_cursor);
   for (const format of ['json','toon'] as const) { const rendered = await ext.runRendererOverride({ format, command: 'case packet', result: page }); const decoded = format === 'json' ? JSON.parse(String(rendered.rendered)) : decodeToon(String(rendered.rendered)); assert.deepEqual(decoded, page); assert.ok(Buffer.byteLength(String(rendered.rendered)) <= 6400); }
   assert.equal((await run('packet', { limit: '1', cursor: page.next_cursor })).ok, true);
@@ -31,6 +48,9 @@ test('native harness exercises all seven commands with equivalent scoped JSON an
   await assert.rejects(run('explain', { tuple: [] }), { code: 'extension_flag_value_invalid', exitCode: 2 });
   await assert.rejects(run('packet', {}, { outputSession: 'x' }), { code: 'invalid_read_output_session', exitCode: 2 });
 
+  for (const outputBudget of [0, [], '99999999999999999']) {
+    await assert.rejects(run('packet', {}, { outputBudget }), { exitCode: 2, message: '--output-budget must be a positive integer or unbounded.' });
+  }
   // Exercise the package guards with the real SDK because the native host refuses these inputs before dispatch.
   const sdk = createExtensionCommandSdk(pmRoot, native);
   for (const [command, options, global] of [
@@ -38,8 +58,12 @@ test('native harness exercises all seven commands with equivalent scoped JSON an
     ['coverage', {}, { outputCursor: 'bad' }],
     ['explain', { tuple: [] }, {}],
     ['packet', {}, { outputSession: 'x' }],
+    ['packet', {}, { outputBudget: 0 }],
+    ['packet', {}, { outputBudget: [] }],
+    ['packet', {}, { outputBudget: '99999999999999999' }],
   ] as const) {
-    const direct = await runCommand(command, { command: `case ${command}`, args: ['corpus-cli'], options, global, pm_root: pmRoot, sdk }) as CaseResult;
+    const context = { command: `case ${command}`, args: ['corpus-cli'], options, global, pm_root: pmRoot, sdk } as unknown as CommandHandlerContext;
+    const direct = await runCommand(command, context) as CaseResult;
     assert.equal(direct.refusal?.code, 'invalid_input');
     assert.equal(direct.exit_code, 2);
   }
@@ -49,8 +73,8 @@ test('native harness exercises all seven commands with equivalent scoped JSON an
     ['record', { op: 'stale', revision: birth.revision, input: JSON.stringify({ outcome }) }, {}, 'revision_conflict'],
     ['record', { op: 'bad', revision: '', input: '{}' }, {}, 'invalid_input'],
     ['create', { id: 'corpus-refused', op: 'bad', input: '{"id":"other"}' }, {}, 'invalid_input'],
-    ['create', { id: 'corpus-refused', op: 'small', input: JSON.stringify({ title: 'Small', model: model() }) }, { outputBudget: '1' }, 'output_budget'],
-    ['packet', { limit: '1.5' }, {}, 'invalid_input'], ['packet', { limit: '101' }, {}, 'invalid_input'], ['packet', {}, { outputBudget: 0 }, 'invalid_input'], ['packet', {}, { outputBudget: [] }, 'invalid_input'], ['packet', {}, { outputBudget: '99999999999999999' }, 'invalid_input'],
+    ['create', { id: 'corpus-refused', op: 'small', input: JSON.stringify({ title: 'Small', model: model() }), budget: '1' }, {}, 'output_budget'],
+    ['packet', { limit: '1.5' }, {}, 'invalid_input'], ['packet', { limit: '101' }, {}, 'invalid_input'],
     ['packet', {}, { outputInclude: 'id' }, 'invalid_input'], ['packet', {}, { outputRowContract: 'x' }, 'invalid_input'],
     ['coverage', {}, { outputLimit: 1 }, 'invalid_input'],
     ['packet', { limit: '1' }, { outputLimit: '2' }, 'invalid_input'], ['packet', { budget: '1600' }, { outputBudget: '1600' }, 'invalid_input'],
