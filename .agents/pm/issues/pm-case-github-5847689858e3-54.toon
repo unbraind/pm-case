@@ -1,12 +1,14 @@
 id: pm-case-github-5847689858e3-54
 title: Separate host output-control refusals from Case's native budget assertions
-description: "GH issue #54: https://github.com/unbraind/pm-case/issues/54 · author @unbraind · created 2026-12-01T07:38:21Z · updated 2026-12-01T07:38:41Z"
+description: "GH issue #54: https://github.com/unbraind/pm-case/issues/54 · author @unbraind · state reason completed · created 2026-12-01T07:38:21Z · updated 2026-12-02T22:24:12Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-case#54","github_author:unbraind"
 created_at: "2026-12-01T07:38:21Z"
-updated_at: "2026-12-02T20:56:04.174Z"
+updated_at: "2026-12-03T02:24:44.992Z"
+closed_at: "2026-12-02T22:24:12Z"
+completed_at: "2026-12-02T22:24:12Z"
 author: pm-github
 comments[9]{created_at,author,text}:
   "2026-12-02T15:46:06.403Z",codex-agent,"The native seven-command test reproduced 0 of 1 on the #50 host pin, pm-cli 2026.11.28. Ordinary create succeeds, then the universal budget sent to the mutation receives read_output_surface_unsupported. Existing singleton read_output registrations already cover propose, coverage, explain and packet. Preserve that catalog and the complete-envelope policy. Test every writer against host controls separately from the package-budget safeguard."
@@ -34,14 +36,15 @@ docs[3]{path,scope}:
   ARCHITECTURE.md,project
   docs/scoped-npm-validation.md,project
   README.md,project
-github_close_reason: ""
-github_closed_at: ""
+close_reason: "Closed on GitHub as completed on 2026-12-02T22:24:12Z; closing PR https://github.com/unbraind/pm-case/pull/58 (\"Separate Case host refusals from package budget tests\")"
+github_close_reason: "Closed on GitHub as completed on 2026-12-02T22:24:12Z; closing PR https://github.com/unbraind/pm-case/pull/58 (\"Separate Case host refusals from package budget tests\")"
+github_closed_at: "2026-12-02T22:24:12Z"
 github_created_at: "2026-12-01T07:38:21Z"
 github_link_only: false
 github_number: 54
 github_release: ""
-github_state: open
-github_state_reason: unspecified
-github_updated_at: "2026-12-01T07:38:41Z"
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-12-02T22:24:12Z"
 github_url: "https://github.com/unbraind/pm-case/issues/54"
 body: "## Observed\nThe exact locked toolchain update in #50 is red on both Node 22 and 26. The [Node 22 job](https://github.com/unbraind/pm-case/actions/runs/46596938958/job/142468272507) names the native contract case and returns `read_output_surface_unsupported` because `case create` is a mutation.\n\nIndependently ran the following in both immutable source trees with Node 24.22.3 after `npm ci --ignore-scripts --no-audit --no-fund` and `npm run build`:\n\n```sh\nnode --test --test-reporter=tap --test-concurrency=1 \\\n  --test-name-pattern='native harness exercises all seven commands' test/contracts.test.ts\n```\n\n- [Default 89f46cf](https://github.com/unbraind/pm-case/commit/89f46cf15b677a69c3bbae78ddee361f3d1f0d5b), CLI 2026.11.23: **1/1 pass**.\n- [Candidate 0538597](https://github.com/unbraind/pm-case/commit/05385974a447575be212791ffa2b4a8295aeddf1), CLI 2026.11.27: **0/1 pass**, same typed host error. The initial ordinary `case create` succeeds; an assertion later in the harness provides a universal host budget on the mutation. The toolchain group also updates pm-changelog and pm-ops, so the two-revision check is not a one-variable dependency bisect.\n\n## Acceptance\n- Preserve the host mutation refusal for universal read-output controls and test it separately from package-level budget handling and handler refusals. Keep native JSON/TOON, package-owned cursor and fitting coverage agreed in #34.\n- Verify that ordinary creation succeeds and the deliberately refused invocation leaves the tracker state unchanged. Keep both hosted version gates green on the exact candidate.\n- This is dependency-upgrade compatibility/test work, not evidence that the published package's normal create operation is broken. Separate similar cases are tracked in unbraind/pm-unit#52 and unbraind/pm-glossary#57.\n\n---\n\n### GitHub comments (1)\n\n> **@coderabbitai[bot]** (2026-12-01T07:38:41Z)\n>\n> <!-- coderabbit-ai-generated:v1 -->\n> \n> <!-- This is an auto-generated issue plan by CodeRabbit -->\n> <details>\n> <summary>🔗 Related PRs</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> unbraind/pm-case#34 - Adopt pm-cli 2026.11.22: verify native case cursors and scalar refusals [merged]\n> unbraind/pm-case#1 - pm-case: constrained combinatorial test design with exact coverage receipts and resumable case outcomes [merged]\n> </dd>\n> </dl>\n> </details>\n> \n> ---\n> <details>\n> <summary>📝 Issue Planner</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> <sub>Check the box below or use the `@coderabbitai plan` command to generate an implementation plan and prompts that you can use with your favorite coding assistant.</sub>\n> \n> - [ ] <!-- {\"checkboxId\":\"8d4f2b9c-3e1a-4f7c-a9b2-d5e8f1c4a7b9\"} --> Create Plan\n> </dd>\n> </dl>\n> </details>\n> \n> \n> ---\n> <details>\n> <summary> 🧪 Issue enrichment is currently in open beta.</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> \n> You can configure auto-planning by selecting labels in the issue_enrichment configuration.\n> \n> To disable automatic issue enrichment, add the following to your `.coderabbit.yaml`:\n> ```yaml\n> issue_enrichment:\n>   auto_enrich:\n>     enabled: false\n> ```\n> </dd>\n> </dl>\n> </details>\n> \n> 💬 Have feedback or questions? Drop into our [discord](https://discord.gg/coderabbit)!"
