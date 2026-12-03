@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Separate host output-control refusals from Case's native budget assertions ([pm-case-github-5847689858e3-54](https://github.com/unbraind/pm-case/blob/main/.agents/pm/issues/pm-case-github-5847689858e3-54.toon))
+
 ## 2026.12.2 - 2026-12-02
 
 ### Dependencies
