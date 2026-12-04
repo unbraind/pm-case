@@ -6,6 +6,11 @@
 
 - Separate host output-control refusals from Case's native budget assertions ([pm-case-github-5847689858e3-54](https://github.com/unbraind/pm-case/blob/main/.agents/pm/issues/pm-case-github-5847689858e3-54.toon))
 
+### Dependencies
+
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml
+- Bump @unbrained/pm-cli ([#61](https://github.com/unbraind/pm-case/pull/61))
+
 ## 2026.12.2 - 2026-12-02
 
 ### Dependencies
