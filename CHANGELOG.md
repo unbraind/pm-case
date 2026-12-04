@@ -8,6 +8,7 @@
 
 ### Dependencies
 
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml
 - Bump @unbrained/pm-cli ([#61](https://github.com/unbraind/pm-case/pull/61))
 
 ## 2026.12.2 - 2026-12-02
