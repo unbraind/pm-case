@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.7 - 2026-12-07
+
+### Dependencies
+
+- Bump the codeql-action group with 2 updates ([#64](https://github.com/unbraind/pm-case/pull/64))
+- Bump the dependencies group with 3 updates ([#69](https://github.com/unbraind/pm-case/pull/69))
+
 ## 2026.12.5 - 2026-12-05
 
 ### Dependencies
@@ -15,7 +22,6 @@
 
 ### Dependencies
 
-- Bump the codeql-action group with 2 updates
 - Bump @unbrained/pm-cli ([#61](https://github.com/unbraind/pm-case/pull/61))
 
 ## 2026.12.2 - 2026-12-02
