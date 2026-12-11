@@ -1,6 +1,6 @@
 {
   "name": "pm-case",
-  "version": "2026.12.7",
+  "version": "2026.12.11",
   "description": "Constrained combinatorial test design and exact coverage context",
   "author": "@unbraind",
   "entry": "./dist/index.js",
