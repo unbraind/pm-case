@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.11 - 2026-12-11
+
+### Dependencies
+
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#73](https://github.com/unbraind/pm-case/pull/73))
+- Bump actions/setup-node from 7.1.0 to 7.2.0 ([#74](https://github.com/unbraind/pm-case/pull/74))
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#72](https://github.com/unbraind/pm-case/pull/72))
+
 ## 2026.12.7 - 2026-12-07
 
 ### Dependencies
