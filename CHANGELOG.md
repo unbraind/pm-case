@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Clear the moderate glob advisories in the development dependency graph ([pm-case-14ek](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-14ek.toon))
+
 ## 2026.12.12 - 2026-12-12
 
 ### Dependencies
