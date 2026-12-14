@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.14 - 2026-12-14
+
+### Dependencies
+
+- Bump the dependencies group with 2 updates ([#81](https://github.com/unbraind/pm-case/pull/81))
+
 ## 2026.12.13 - 2026-12-13
 
 ### Security
