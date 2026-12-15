@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.15 - 2026-12-15
+
+### Dependencies
+
+- Bump @unbrained/pm-cli ([#83](https://github.com/unbraind/pm-case/pull/83))
+- Bump the dependencies group with 3 updates ([#84](https://github.com/unbraind/pm-case/pull/84))
+
 ## 2026.12.14 - 2026-12-14
 
 ### Dependencies
