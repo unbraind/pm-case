@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Restore the published release changelog sections ([pm-case-nx8z](https://github.com/unbraind/pm-case/blob/main/.agents/pm/chores/pm-case-nx8z.toon))
+
 ## 2026.12.15 - 2026-12-15
 
 ### Dependencies
