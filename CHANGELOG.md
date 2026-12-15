@@ -47,7 +47,7 @@
 - Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#65](https://github.com/unbraind/pm-case/pull/65))
 - Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#66](https://github.com/unbraind/pm-case/pull/66))
 
-## 2026.12.3 - 2026-12-04
+## 2026.12.3 - 2026-12-03
 
 ### Fixed
 
