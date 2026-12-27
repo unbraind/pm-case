@@ -116,8 +116,12 @@ export async function explainCaseTuple(host: Host, raw: ExplainTupleInput) {
   const full = domain.assignments.find(row => contains(row, tuple.assignment)); const selected = (owner.state.selected_plan?.cases ?? []).filter(row => contains(row.assignment, tuple.assignment)).map(row => row.case_id);
   return { owner_id: owner.id, revision: owner.revision, tuple, feasible: full !== undefined, witness: full ? { case_id: digest({ model_digest: owner.state.model_digest, assignment: full }), assignment: full } : null, selected_case_ids: selected, observed_execution_ids: owner.state.outcomes.filter(row => selected.includes(row.case_id)).map(row => row.execution_id), constraints: full ? [] : owner.state.model.forbidden_tuples, reason: full ? 'feasible' as const : 'no_valid_completion' as const, evidence_grade: 'reported' as const };
 }
-/** Bounded revision-bound page retains complete denominators, gaps, unknowns and conflict summary. */
-export async function casePacket(host: Host, raw: PacketInput) {
+/**
+ * Bounded revision-bound page retains complete denominators, gaps, unknowns and conflict summary.
+ * It holds as many whole rows, up to the limit, as `fits` accepts. If not even one row fits, the page holds one, so that
+ * the caller can report what it needs. The cursor stays bound to the requested limit, not to the shorter page.
+ */
+export async function casePacket(host: Host, raw: PacketInput, fits: (page: CasePacket) => boolean = () => true): Promise<CasePacket> {
   const input = parse(PacketInputSchema, raw); const owner = await readCaseModel(host, input.id); const query = digest({ owner_id: owner.id, limit: input.limit, ordering: 'cases-gaps-excluded-v1' }); let offset = 0;
   if (input.cursor !== undefined) {
     let decoded: unknown; try { decoded = JSON.parse(Buffer.from(input.cursor, 'base64url').toString('utf8')) as unknown; } catch { throw new CaseRefusal('stale_cursor', 'Cursor is malformed', 'Restart case packet without a cursor'); }
@@ -127,8 +131,16 @@ export async function casePacket(host: Host, raw: PacketInput) {
   }
   const { gaps, excluded, ...summary } = evaluateCaseCoverage(owner.state);
   const all = [...(owner.state.selected_plan?.cases ?? []).map(row => ({ ...row, kind: 'case' as const })), ...gaps.map(row => ({ ...row, kind: 'gap' as const })), ...excluded.map(row => ({ ...row, kind: 'excluded' as const, reason: 'no_valid_completion' as const }))];
-  insist(offset <= all.length, 'stale_cursor', 'Cursor offset exceeds the complete scope', 'Restart case packet'); const rows = all.slice(offset, offset + input.limit); const next = offset + rows.length;
-  return { owner_id: owner.id, revision: owner.revision, summary, rows, total: all.length, returned: rows.length, omitted: all.length - rows.length, previously_returned: offset, remaining: all.length - next, next_cursor: next < all.length ? Buffer.from(canonical({ revision: owner.revision, query, offset: next })).toString('base64url') : null };
+  insist(offset <= all.length, 'stale_cursor', 'Cursor offset exceeds the complete scope', 'Restart case packet');
+  /** Build the page with the first `size` rows after the offset. */
+  const page = (size: number) => {
+    const rows = all.slice(offset, offset + size); const next = offset + rows.length;
+    return { owner_id: owner.id, revision: owner.revision, summary, rows, total: all.length, returned: rows.length, omitted: all.length - rows.length, previously_returned: offset, remaining: all.length - next, next_cursor: next < all.length ? Buffer.from(canonical({ revision: owner.revision, query, offset: next })).toString('base64url') : null };
+  };
+  const full = page(input.limit); if (full.returned < 2 || fits(full)) return full;
+  let low = 1; let high = full.returned - 1;
+  while (low < high) { const middle = Math.ceil((low + high) / 2); if (fits(page(middle))) low = middle; else high = middle - 1; }
+  return page(low);
 }
 /** Immutable committed identity plus current owner revision. */
 export type MutationReceipt = Awaited<ReturnType<typeof createCaseModel>>;
@@ -139,7 +151,7 @@ export type CoverageReport = Awaited<ReturnType<typeof caseCoverage>>;
 /** Feasibility and selected-case explanation. */
 export type TupleExplanation = Awaited<ReturnType<typeof explainCaseTuple>>;
 /** Bounded resume packet with an opaque continuation. */
-export type CasePacket = Awaited<ReturnType<typeof casePacket>>;
+export type CasePacket = Extract<CaseData, { rows: unknown }>;
 /** Shared command result contract usable by injected applications. */
 export type CaseOperationResult = CaseData;
 

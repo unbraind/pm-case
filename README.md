@@ -53,9 +53,11 @@ Every command defaults to TOON and accepts `--json`. Inputs are inline JSON or `
 
 Use `packet --cursor CURSOR --limit 5` for subsequent pages. Cursors bind the owner revision, ordering and page size. A changed revision or query refuses with `stale_cursor`. Each page reports total, returned, omitted, previously returned and remaining rows. `output_complete` means the current envelope contains the entire scope; the last page can still omit earlier rows. `next_cursor: null` means there are no later rows.
 
+The page size is an upper limit. If the rows do not fit the token budget, the packet returns as many whole rows as fit and a cursor for the rest, so `returned` can be lower than `--limit`. Continue with the same `--limit`. Only a budget that is too small for one row is refused, with the budget that this row needs.
+
 The host classifies `case propose`, `case coverage`, `case explain` and `case packet` as read surfaces. All four accept `--output-budget`. Packet also accepts `--output-limit` as its page size. Case protects the complete evidence in each producer envelope and refuses generic projections and conflicting native/package options. Resume a packet using its `next_cursor` and the package `--cursor` flag. The host rejects that producer token under `--output-cursor`.
 
-The host refuses universal read-output controls on `case create`, `case select` and `case record` with `read_output_surface_unsupported` (exit 2). Use the package `--budget` for pre-write receipt fitting or a complete read envelope. A small budget returns a measured `minimum_usable_budget`. A null minimum requires a narrower query. Large coverage or proposal results can require a larger budget, fewer proposed cases, or the paginated packet.
+The host refuses universal read-output controls on `case create`, `case select` and `case record` with `read_output_surface_unsupported` (exit 2). Use the package `--budget` for pre-write receipt fitting or a complete read envelope. Except for packet, whose page gets shorter first, a small budget returns a measured `minimum_usable_budget`. A null minimum requires a narrower query. Large coverage or proposal results can require a larger budget, fewer proposed cases, or the paginated packet.
 
 Create input example (the references below are synthetic; replace them with reviewed public source snapshots):
 

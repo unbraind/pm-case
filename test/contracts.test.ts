@@ -4,7 +4,7 @@ import { createExtensionTestHarness, decodeToon } from '@unbrained/pm-cli/sdk/te
 import { createExtensionCommandSdk, fitOutputEnvelope, writeSettingsSection } from '@unbrained/pm-cli/sdk';
 import extension, { createCaseModel, recordCaseOutcome, readCaseModel, casePacket, envelope, fitEnvelope, CaseRefusal, digest } from '../dist/index.js';
 import { runCommand, inputJson } from '../dist/src/commands.js';
-import { wire } from '../dist/src/output.js';
+import { fitsBudget, wire } from '../dist/src/output.js';
 import type { CaseResult } from '../dist/index.js';
 import type { CommandHandlerContext } from '@unbrained/pm-cli/sdk/authoring';
 import { fixture, model, select, observation, request, hasCode, historyEvents } from './helpers.ts';
@@ -140,4 +140,32 @@ test('an explicit budget is not refused by an invalid stored budget setting', as
   const sdk = createExtensionCommandSdk(pmRoot, native);
   const direct = await runCommand('packet', { command: 'case packet', args: [id], options, global: {}, pm_root: pmRoot, sdk }) as CaseResult;
   assert.equal(direct.refusal?.code, 'invalid_input');
+});
+
+test('a packet page shrinks to the token budget and its cursor walks every row once', async t => {
+  const { host, pmRoot, id } = await fixture(t); await select(host, id); const ext = await createExtensionTestHarness(extension, { capabilities: ['commands', 'schema', 'renderers'] }); t.after(() => ext.deactivate());
+  /** Run one packet page and return its data, or the refusal. */
+  const page = async (options: Record<string, unknown>, global: Record<string, unknown> = {}) => { const ran = await ext.runCommand({ command: 'case packet', args: [id], options, global, pmRoot }); if (ran.cause) throw ran.cause; return ran.result as CaseResult; };
+  const all = await casePacket(host, { id, limit: 100 }); assert.ok(all.total > 3);
+  const one = fitEnvelope(host, envelope(await casePacket(host, { id, limit: 1 })), 8192).output_fit.estimated_tokens; const whole = fitEnvelope(host, envelope(all), 8192).output_fit.estimated_tokens; const budget = String(Math.ceil((one + whole) / 2));
+  for (const transport of [{ options: { budget }, global: {} }, { options: {}, global: { outputBudget: budget } }]) {
+    const seen: unknown[] = []; let cursor: string | null = null; let pages = 0;
+    do {
+      const result = await page({ limit: '100', ...transport.options, ...(cursor ? { cursor } : {}) }, transport.global); assert.ok(result.ok && result.data && 'rows' in result.data, JSON.stringify(result.refusal));
+      const { rows, returned, previously_returned, remaining, total, next_cursor } = result.data; assert.equal(rows.length, returned); assert.equal(previously_returned, seen.length); assert.equal(previously_returned + returned + remaining, total);
+      seen.push(...rows); cursor = next_cursor; pages++; assert.ok(returned > 0 && pages <= total);
+    } while (cursor);
+    assert.ok(pages > 1, 'the budget is too small for all rows'); assert.deepEqual(seen, all.rows);
+  }
+  const refused = await page({ limit: '100', budget: '50' }); assert.equal(refused.refusal?.code, 'output_budget');
+  const minimum = refused.refusal?.details.minimum_usable_budget; assert.ok(typeof minimum === 'number'); const single = await page({ limit: '100', budget: String(minimum) }); assert.ok(single.data && 'rows' in single.data); assert.equal(single.data.returned, 1, 'the refusal names what one row needs');
+});
+
+test('a packet keeps the largest page that fits and passes other failures on', async t => {
+  const { host, id } = await fixture(t); await select(host, id); const { total } = await casePacket(host, { id, limit: 100 });
+  for (let size = 1; size <= total; size++) assert.equal((await casePacket(host, { id, limit: 100 }, page => page.returned <= size)).returned, size);
+  assert.equal((await casePacket(host, { id, limit: 100 }, () => false)).returned, 1);
+  await assert.rejects(casePacket(host, { id, limit: 100 }, () => { throw new CaseRefusal('invalid_input', 'other', 'none'); }), hasCode('invalid_input'));
+  const value = envelope(await casePacket(host, { id, limit: 1 })); assert.equal(fitsBudget(host, value, 8192), true); assert.equal(fitsBudget(host, value, 1), false);
+  assert.throws(() => fitsBudget({ fitOutputEnvelope: () => { throw new Error('broken fitter'); } }, value, 8192), /broken fitter/);
 });
