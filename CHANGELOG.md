@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- case packet returns as many rows as fit the token budget ([pm-case-packet-fits-budget](https://github.com/unbraind/pm-case/blob/main/.agents/pm/features/pm-case-packet-fits-budget.toon))
+
 ## 2026.12.26 - 2026-12-26
 
 ### Dependencies
