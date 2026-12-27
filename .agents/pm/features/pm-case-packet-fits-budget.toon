@@ -1,0 +1,26 @@
+id: pm-case-packet-fits-budget
+title: case packet returns as many rows as fit the token budget
+description: "case packet refused a page that did not fit the budget, and the caller had to guess a smaller limit. The page now shrinks to whole rows that fit and carries a cursor for the rest."
+type: Feature
+status: closed
+priority: 2
+tags[2]: agents,output
+created_at: "2026-12-27T04:28:18.212Z"
+updated_at: "2026-12-27T04:28:22.406Z"
+closed_at: "2026-12-27T04:28:21.611Z"
+completed_at: "2026-12-27T04:28:21.611Z"
+author: claude-orchestrator
+acceptance_criteria: A budget too small for the page returns fewer whole rows with correct counts and a cursor; the cursor walks every row once; a budget too small for one row is refused with the budget it needs; --budget and --output-budget behave alike
+resolution: casePacket searches the largest page that fits the complete envelope; the cursor stays bound to the requested limit
+expected_result: Fewer rows and a cursor instead of a refusal
+actual_result: "In the packed package a budget of 700 tokens returns 2 of 4 rows with a cursor, 900 returns all 4; before, 700 was refused. Tests walk all rows with both budget options and find each once"
+files[5]{path,scope}:
+  README.md,project
+  src/api.ts,project
+  src/commands.ts,project
+  src/output.ts,project
+  test/contracts.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test test/contracts.test.ts,project,claude-orchestrator,"2026-12-27T04:28:20.788Z",local_mutation,feat/packet-fits-budget
+close_reason: A packet page shrinks to the token budget
+body: ""

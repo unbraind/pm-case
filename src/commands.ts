@@ -6,7 +6,7 @@ import { parse, CreateCaseModelInputSchema, RecordCaseOutcomeInputSchema } from 
 import { persistedSchemaPort } from './host.ts';
 import type { Host } from './host.ts';
 import { insist, refusal, CaseRefusal } from './errors.ts';
-import { envelope, fitEnvelope, refusalEnvelope, renderOutput } from './output.ts';
+import { envelope, fitEnvelope, fitsBudget, refusalEnvelope, renderOutput } from './output.ts';
 import type { CaseData } from './output.ts';
 /** Refuse empty, repeated or non-scalar CLI guards before dispatch. */
 function scalar(value: unknown): string { insist(typeof value === 'string' && value.trim().length > 0, 'invalid_input', 'A required scalar option is missing'); return value; }
@@ -56,7 +56,7 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
     else if (command === 'select') data = await selectCases(host, { id, max_cases: integer(flags.maxCases, 256), proposal: scalar(flags.proposal), revision: scalar(flags.revision), op: scalar(flags.op), budget });
     else if (command === 'coverage') data = await caseCoverage(host, { id });
     else if (command === 'explain') data = await explainCaseTuple(host, { id, tuple: scalar(flags.tuple) });
-    else { insist(command === 'packet', 'invalid_input', 'Unknown case command'); data = await casePacket(host, { id, limit: integer(ctx.global.outputLimit ?? flags.limit, 20), cursor: flags.cursor === undefined ? ctx.global.outputCursor : scalar(flags.cursor) }); }
+    else { insist(command === 'packet', 'invalid_input', 'Unknown case command'); data = await casePacket(host, { id, limit: integer(ctx.global.outputLimit ?? flags.limit, 20), cursor: flags.cursor === undefined ? ctx.global.outputCursor : scalar(flags.cursor) }, page => fitsBudget(host, envelope(page), budget)); }
     return fitEnvelope(host, envelope(data), budget);
   } catch (error) { return fitEnvelope({ fitOutputEnvelope: ctx.sdk?.fitOutputEnvelope }, refusalEnvelope(refusal(error)), 1600); }
 }
