@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.28 - 2026-12-28
+
+### Other
+
+- Merge tracker files of parallel branches without conflicts ([pm-case-merge-drivers](https://github.com/unbraind/pm-case/blob/main/.agents/pm/chores/pm-case-merge-drivers.toon))
+
 ## 2026.12.27 - 2026-12-27
 
 ### Added
