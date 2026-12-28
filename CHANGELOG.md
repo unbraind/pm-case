@@ -4,6 +4,7 @@
 
 ### Other
 
+- Adopt the released reusable Daily Release caller ([pm-case-release-caller-rollout](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-release-caller-rollout.toon)) (recorded late, declared release v2026.11.19)
 - Explain every option in the help ([pm-case-option-help](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-option-help.toon))
 
 ### Dependencies
