@@ -2,13 +2,19 @@ id: pm-case-scoped-npm-name
 title: Publish pm-case as @unbrained/pm-case
 description: npm rejected the first unscoped publish with E403 because pm-case is too similar to no-case. Adopt the owner-selected scoped npm coordinate while preserving extension identity and commands.
 type: Chore
-status: in_progress
+status: closed
 priority: 2
 tags[2]: npm,release
 created_at: "2026-11-15T19:54:23.218Z"
-updated_at: "2026-11-15T20:01:42.162Z"
+updated_at: "2026-12-28T15:51:07.887Z"
+closed_at: "2026-12-28T15:51:07.860Z"
+completed_at: "2026-11-15T21:27:36.000Z"
 author: codex-sol
 acceptance_criteria: "Scoped metadata, docs and release contracts agree; npm and Bun packed consumers activate and run real case commands in fresh non-git trackers; targeted gates pass; ready PR opened without merge or publication."
+release: v2026.11.19
+resolution: "Duplicate of the entry for this item, which the changelog already lists. The scoped npm package kept the pm-case extension identity and ran real commands in fresh npm and Bun packed consumers."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: .github/workflows/release.yml:2; test/release-workflow.test.ts:79; docs/scoped-npm-validation.md:27"
 comments[4]{created_at,author,text}:
   "2026-11-15T19:54:25.599Z",codex-sol,"Read pm-lint PR 29. Plan: rename only npm metadata, SDK imports and installation paths; keep manifest, catalog display name, commands, public homepage and publish access. Verify the pinned reusable release derives its package coordinate. Leave CI v2 workflow files untouched; run packed npm/Bun journeys and targeted gates without full coverage. Wait for the shared dispatch hold before pushing."
   "2026-11-15T19:55:27.430Z",codex-sol,"The pinned pm-ops workflow at 7687a35d7522482bd8361d60dbc2589e9afbc81c has no package-name input: pack, OIDC, npm view and Bun verification derive package.json.name or its release intent. Caller defaults publish and Bun verification on. Added a package-derived caller contract and kept the pin and inputs. README uses npm:@unbrained/pm-case and explains the extension has no standalone bin."
@@ -29,4 +35,5 @@ tests[2]{command,scope,timeout_seconds,pm_context_mode,workspace_context_mode,pr
 docs[2]{path,scope}:
   docs/scoped-npm-validation.md,project
   README.md,project
+close_reason: "Duplicate of the entry for this item, which the changelog already lists. The scoped npm package kept the pm-case extension identity and ran real commands in fresh npm and Bun packed consumers."
 body: ""

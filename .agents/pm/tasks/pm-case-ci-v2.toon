@@ -2,12 +2,18 @@ id: pm-case-ci-v2
 title: Apply Fleet CI v2 quick PR and deep tiers
 description: "Preserve required checks and release contracts while reducing repeated PR work. Companion: pm-cli-website-dyhg."
 type: Task
-status: in_progress
+status: closed
 priority: 2
 tags[3]: ci,"gh:unbraind/pm-case#13",performance
 created_at: "2026-11-15T14:21:47.360Z"
-updated_at: "2026-11-15T19:03:38.673Z"
+updated_at: "2026-12-28T15:50:54.074Z"
+closed_at: "2026-12-28T15:50:54.041Z"
+completed_at: "2026-11-15T20:24:57.000Z"
 author: codex-sol
+release: v2026.11.19
+resolution: "Duplicate of the entry for this item, which the changelog already lists. Case kept quick PR checks and moved full npm and Bun release gates to deep CI, with docs-only and workflow checks preserved."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: .github/workflows/ci.yml:22; .github/workflows/ci-deep.yml:23; docs/ci-tiers.md:15"
 comments[10]{created_at,author,text}:
   "2026-11-15T14:21:50.236Z",codex-sol,"Required checks confirmed: test (22), test (26), codeql. CodeQL remains unfiltered. Plan: one quick npm release gate on Node 26, quick build/tests on Node 22, documentation identity/privacy checks on both, exhaustive npm/Bun gates in a deep workflow. Release rollout files remain owned by pm-ops#272."
   "2026-11-15T14:23:21.562Z",codex-sol,"Successful main run 43705527239 job logs: seeded model 71.197 s at 500 operations; packed consumer acceptance 125.835 s. Hosted execution: Node 22 3m09s; Node 26 11m54s. gh run view returned an empty log, so used the job-log endpoint. Only the 500-operation model needs depth reduction; finite capacity fixtures and the 24-case proposal stay unchanged. Docs privacy suites require compiled modules, so their gate includes a prerequisite build. Integer watchdog scaling covers harness timeouts only."
@@ -43,4 +49,5 @@ tests[6]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   "npm run typecheck && npm run lint && node --test test/ci-docs.test.ts && npm run pack:dry-run && npm run verify:release-publish-attestation",project,900,codex-sol,"2026-11-15T18:57:57.308Z",local_mutation,ci/quick-pr-tier-deep-local-tier
 docs[1]{path,scope}:
   docs/ci-tiers.md,project
+close_reason: "Duplicate of the entry for this item, which the changelog already lists. Case kept quick PR checks and moved full npm and Bun release gates to deep CI, with docs-only and workflow checks preserved."
 body: ""
