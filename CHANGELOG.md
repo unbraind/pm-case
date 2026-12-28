@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Explain every option in the help ([pm-case-option-help](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-option-help.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#117](https://github.com/unbraind/pm-case/pull/117))
+
 ## 2026.12.28 - 2026-12-28
 
 ### Other
