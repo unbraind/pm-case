@@ -6,6 +6,10 @@
 
 - Run the Bun gate of CI Deep at quick depth ([pm-case-quick-bun-gate](https://github.com/unbraind/pm-case/blob/main/.agents/pm/issues/pm-case-quick-bun-gate.toon))
 
+### Other
+
+- Measure release scripts in the coverage gate ([pm-case-release-script-coverage](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-release-script-coverage.toon))
+
 ### Dependencies
 
 - Bump the pm-toolchain group with 2 updates ([#122](https://github.com/unbraind/pm-case/pull/122))
