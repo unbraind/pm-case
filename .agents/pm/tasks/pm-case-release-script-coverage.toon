@@ -1,0 +1,28 @@
+id: pm-case-release-script-coverage
+title: Measure release scripts in the coverage gate
+description: ""
+type: Task
+status: open
+priority: 2
+tags[2]: coverage,testing
+created_at: "2026-12-29T21:02:52.771Z"
+updated_at: "2026-12-29T21:23:32.211Z"
+author: codex-agent
+acceptance_criteria: "All release scripts have full branch, function, statement and line coverage apart from any named runner exception."
+comments[3]{created_at,author,text}:
+  "2026-12-29T21:03:04.116Z",codex-agent,The sister gates collect child-process coverage. Keep the existing independent Istanbul counters and include native TypeScript launchers through a preload inherited by child processes.
+  "2026-12-29T21:14:57.745Z",codex-agent,"The expanded report measures all 11 release scripts at 100 percent in each dimension. The runner is the sole named exception because it prepares the measured child processes. In disposable fixtures all ten negative controls failed as expected: original coverage gate, disabled child preload, narrowed inventory, swallowed docstring, lint and duplication failures, disabled identity path check, original attestation root, ignored merge-driver spawn failure and disabled stale pack check. Removed unused docstring injection defaults and the unused attestation wrapper and re-exports."
+  "2026-12-29T21:23:29.033Z",codex-agent,"CI quick depth: the original gate passed 128 tests and measured 9 runtime modules in 191.29 seconds. The expanded gate passed 135 tests and measured 9 runtime modules and 11 scripts in 175.27 seconds, with 100 percent in every dimension. The linked targeted run passed 8 tests and the privacy suites passed 13. Typecheck, build, lint, docstring, duplication and identity checks passed."
+files[7]{path,scope}:
+  package.json,project
+  scripts/coverage-gate.ts,project
+  scripts/docstring-gate.ts,project
+  scripts/inventory.ts,project
+  scripts/verify-release-publish-attestation.ts,project
+  test/pack-gate.test.ts,project
+  test/script-gates.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/script-gates.test.ts test/pack-gate.test.ts,project,codex-agent,"2026-12-29T21:09:09.919Z",local_mutation,test/cover-release-scripts
+docs[1]{path,scope}:
+  docs/release-caller-rollout.md,project
+body: ""
