@@ -10,7 +10,8 @@ import { npmEnvironment, testEnvironment } from '../scripts/environment.ts';
 test('package gate refuses each missing linked proof document from the real packed file list', () => {
   const root = mkdtempSync(join(tmpdir(), 'case-pack-policy-'));
   try {
-    for (const path of ['src', 'index.ts', 'dist', 'package.json', 'manifest.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'ARCHITECTURE.md', 'docs']) cpSync(path, join(root, path), { recursive: true });
+    // npm 10 runs prepare during its dry-run pack.
+    for (const path of ['src', 'index.ts', 'dist', 'scripts/prepare-merge-driver.ts', 'package.json', 'manifest.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'ARCHITECTURE.md', 'docs']) cpSync(path, join(root, path), { recursive: true });
     const run = () => spawnSync(process.execPath, [resolve('scripts/pack-gate.ts')], { cwd: root, env: testEnvironment(npmEnvironment(process.env)), encoding: 'utf8', timeout: testTimeout(30000) });
     const baseline = run(); assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr);
     for (const [file, message] of [
