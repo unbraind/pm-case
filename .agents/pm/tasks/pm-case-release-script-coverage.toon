@@ -2,13 +2,18 @@ id: pm-case-release-script-coverage
 title: Measure release scripts in the coverage gate
 description: ""
 type: Task
-status: open
+status: closed
 priority: 2
 tags[2]: coverage,testing
 created_at: "2026-12-29T21:02:52.771Z"
-updated_at: "2026-12-29T21:33:38.242Z"
+updated_at: "2026-12-29T22:18:03.430Z"
+closed_at: "2026-12-29T22:18:01.389Z"
+completed_at: "2026-12-29T22:18:01.389Z"
 author: codex-agent
 acceptance_criteria: "All release scripts have full branch, function, statement and line coverage apart from any named runner exception."
+resolution: "The gate measures all scripts, also in child processes, at 100 percent"
+expected_result: The acceptance criteria hold
+actual_result: 68 script tests pass; 12 of 12 random inverted conditions in the scripts are caught
 comments[4]{created_at,author,text}:
   "2026-12-29T21:03:04.116Z",codex-agent,The sister gates collect child-process coverage. Keep the existing independent Istanbul counters and include native TypeScript launchers through a preload inherited by child processes.
   "2026-12-29T21:14:57.745Z",codex-agent,"The expanded report measures all 11 release scripts at 100 percent in each dimension. The runner is the sole named exception because it prepares the measured child processes. In disposable fixtures all ten negative controls failed as expected: original coverage gate, disabled child preload, narrowed inventory, swallowed docstring, lint and duplication failures, disabled identity path check, original attestation root, ignored merge-driver spawn failure and disabled stale pack check. Removed unused docstring injection defaults and the unused attestation wrapper and re-exports."
@@ -26,4 +31,5 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   node --test --test-concurrency=2 test/script-gates.test.ts test/pack-gate.test.ts,project,codex-agent,"2026-12-29T21:09:09.919Z",local_mutation,test/cover-release-scripts
 docs[1]{path,scope}:
   docs/release-caller-rollout.md,project
+close_reason: Checked by the orchestrator with its own tests
 body: ""
