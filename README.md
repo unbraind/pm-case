@@ -103,7 +103,9 @@ A constraint is `{assignment: {factor_id: value_id}, rationale, source_refs}`. I
 
 Record input is `{outcome: {...}}`. Required outcome fields are `execution_id`, `case_id`, `subject_digest`, `oracle_digest`, `result` (`pass`, `fail`, `unresolved`), `reason`, nonempty `source_refs`, ISO `observed_at` with `Z` or a numeric offset, and `recorder`; `evidence_grade` is always `reported`. Copy the selected case ID and exact model subject. Distinct executions retain distinct IDs. The first recorded oracle establishes the coverage comparison scope; different oracle digests remain visible as incomparable executions. An unresolved observation does not contribute execution coverage. Passing and failing observations both witness execution; a case can appear in both counts, and its conflict remains explicit.
 
-The PM CLI stdio server (`pm-mcp`) exposes core item tools in PM CLI 2026.12.29. Use `pm case` or the SDK for case operations.
+## MCP
+
+Start the PM CLI 2026.12.29 stdio server from the project with `PM_MCP_PROFILE=custom PM_MCP_TOOLS=pm_run`. Call `pm_run` with `{"action":"case coverage","args":["demo-suite"]}`, using the full model ID from your create reply. Put positional arguments in `args` and command flags in `options`, for example `{"limit":"1"}` for `case packet`. The default core profile exposes item tools. Enable `pm_run` to reach active extension commands.
 
 ## SDK
 

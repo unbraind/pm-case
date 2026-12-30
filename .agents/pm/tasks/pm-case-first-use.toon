@@ -6,12 +6,13 @@ status: open
 priority: 2
 tags: []
 created_at: "2026-12-30T01:20:00.977Z"
-updated_at: "2026-12-30T01:26:45.175Z"
+updated_at: "2026-12-30T01:30:00.191Z"
 author: codex-agent
-comments[3]{created_at,author,text}:
+comments[4]{created_at,author,text}:
   "2026-12-30T01:20:10.598Z",codex-agent,"Starting with the two registry recipes, a packed consumer and the documented create-to-record workflow."
   "2026-12-30T01:24:56.011Z",codex-agent,"Both registry and packed install recipes reached case help under npm and Bun, with and without Git. The published package used PM CLI 2026.12.29. The worked example now supplies stdin, exact response fields and a sample unresolved observation."
   "2026-12-30T01:26:38.339Z",codex-agent,The two named core regressions failed on the original build and passed after the fixes. A 1000-item plain tracker returned the packed model packet. The worked example reports 4 of 4 planned and 0 of 4 executed after recording unresolved. Two separate writers at one revision returned 0 and 4 (revision_conflict). MCP pm_get read the CaseModel by its canonical ID; the case coverage tool was unavailable.
+  "2026-12-30T01:29:56.997Z",codex-agent,"A successful MCP 2025-11-25 handshake exposed a custom profile route. With pm_run explicitly enabled, case coverage and case packet succeed when the ID is sent in args. The generic tool schema omits args; the follow-up now tracks this discovery problem. The original maintainer install recipe and all optional install commands completed in isolated consumers on retry."
 files[4]{path,scope}:
   src/api.ts,project
   src/commands.ts,project
