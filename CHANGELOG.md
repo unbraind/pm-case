@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- The coverage gate breaks the daily release on Node 22.19 ([pm-case-coverage-gate-node-22](https://github.com/unbraind/pm-case/blob/main/.agents/pm/issues/pm-case-coverage-gate-node-22.toon))
 - Run the Bun gate of CI Deep at quick depth ([pm-case-quick-bun-gate](https://github.com/unbraind/pm-case/blob/main/.agents/pm/issues/pm-case-quick-bun-gate.toon))
 
 ### Other
