@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.29 - 2026-12-30
 
 ### Fixed
 
@@ -11,20 +11,13 @@
 
 - Make the first pm-case workflow reproducible ([pm-case-first-use](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-first-use.toon))
 - Measure release scripts in the coverage gate ([pm-case-release-script-coverage](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-release-script-coverage.toon))
-
-### Dependencies
-
-- Bump the pm-toolchain group with 2 updates ([#122](https://github.com/unbraind/pm-case/pull/122))
-
-## 2026.12.29 - 2026-12-29
-
-### Other
-
 - Adopt the released reusable Daily Release caller ([pm-case-release-caller-rollout](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-release-caller-rollout.toon)) (recorded late, declared release v2026.11.19)
 - Explain every option in the help ([pm-case-option-help](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-option-help.toon))
 
 ### Dependencies
 
+- Bump the pm-toolchain group with 2 updates ([#127](https://github.com/unbraind/pm-case/pull/127))
+- Bump the pm-toolchain group with 2 updates ([#122](https://github.com/unbraind/pm-case/pull/122))
 - Bump the pm-toolchain group with 2 updates ([#117](https://github.com/unbraind/pm-case/pull/117))
 
 ## 2026.12.28 - 2026-12-28
