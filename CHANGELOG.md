@@ -8,6 +8,7 @@
 
 ### Other
 
+- Make the first pm-case workflow reproducible ([pm-case-first-use](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-first-use.toon))
 - Measure release scripts in the coverage gate ([pm-case-release-script-coverage](https://github.com/unbraind/pm-case/blob/main/.agents/pm/tasks/pm-case-release-script-coverage.toon))
 
 ### Dependencies

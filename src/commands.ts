@@ -98,6 +98,6 @@ export function register(api: ExtensionApi): void {
         ? { long: '--input', value_type: 'string', value_name: flag, required, description: `JSON object with ${INPUTS[name]}; "-" reads it from stdin` }
         : { long: `--${flag}`, value_type: 'string', value_name: flag, required, description: OPTIONS[flag as keyof typeof OPTIONS] };
     });
-    api.registerCommand(defineCommand({ ...(['propose','coverage','explain','packet'].includes(name) ? { read_output: { row_keys: [] } } : {}), name: `case ${name}`, description, intent: 'Preserve finite input-combination coverage as durable agent context', arguments: args.map(arg => ({ name: arg, required: true, description: 'Id of a case model; pm list-all --type CaseModel shows them' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
+    api.registerCommand(defineCommand({ ...(['propose','coverage','explain','packet'].includes(name) ? { read_output: { row_keys: [] } } : {}), name: `case ${name}`, description, intent: 'Preserve finite input-combination coverage as durable agent context', arguments: args.map(arg => ({ name: arg, required: true, description: 'Id of a case model, shown by pm list --all --type CaseModel' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
   }
 }
