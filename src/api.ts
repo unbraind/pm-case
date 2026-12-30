@@ -8,16 +8,18 @@ import { readState, normalizeModel, generateCover, evaluateCaseCoverage, enumera
 import { envelope, fitEnvelope } from './output.ts';
 import type { CaseData } from './output.ts';
 
+const findModel = 'Run pm list --all --type CaseModel and use a model ID';
+
 /** Full authorized selected-owner read; schema activation never mutates during reads. */
 export async function readCaseModel(host: Host, id: string): Promise<Snapshot> {
   capable(host);
   try {
     const got = await host.client.get(id, { outputInclude: 'full', outputBudget: 'unbounded', outputLimit: 'unbounded' });
     insist('item' in got && 'item_hash' in got && typeof got.item_hash === 'string', 'incomplete_read', 'The host omitted the selected owner revision');
-    insist(got.item.type === 'CaseModel', 'invalid_record', 'Selected item is not a CaseModel');
+    insist(got.item.type === 'CaseModel', 'invalid_record', 'Selected item is not a CaseModel', findModel);
     const state = readState(got.item.case_state); insist(state.operation_receipts[0].result.identity === got.item.id, 'invalid_record', 'Stored creation receipt belongs to another owner');
     return { id: got.item.id, revision: got.item_hash, state };
-  } catch (error) { if (refusal(error).code === 'item_not_found') throw new CaseRefusal('not_found', 'Case model was not found', 'Select an existing authorized owner'); throw refusal(error); }
+  } catch (error) { if (refusal(error).code === 'item_not_found') throw new CaseRefusal('not_found', 'Case model was not found', findModel); throw refusal(error); }
 }
 /** Optional observable process boundary; never an alternative storage mechanism. */
 async function boundary(host: Host, step: string): Promise<void> { await host.boundary?.(step); }

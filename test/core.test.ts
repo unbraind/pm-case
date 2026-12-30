@@ -151,3 +151,24 @@ test('malformed outcomes and unusable revision guards have separate typed refusa
   await assert.rejects(recordCaseOutcome(host,{...input,outcome:{...input.outcome,result:'unknown'}} as unknown as typeof input),hasCode('invalid_outcome'));
   await assert.rejects(recordCaseOutcome(host,{...input,revision:'broken'}),hasCode('invalid_input'));
 });
+
+test('record accepts a timestamp with a local offset and replays the original request', async t => {
+  const { host, id } = await fixture(t);
+  await select(host, id);
+  const observed_at = '2026-12-30T10:00:00+05:45';
+  const input = await request(host, id, 'offset', { observed_at });
+  const recorded = await recordCaseOutcome(host, input);
+  const replayed = await recordCaseOutcome(host, input);
+  assert.equal(replayed.replayed, true);
+  assert.equal(replayed.result_digest, recorded.result_digest);
+  assert.deepEqual((await readCaseModel(host, id)).state.outcomes.map(outcome => outcome.observed_at), [observed_at]);
+});
+
+test('a different item type gives a command for finding case model IDs', async t => {
+  const { host, native } = await fixture(t);
+  await native.create({ id: 'corpus-other', title: 'Other item', type: 'Task', createMode: 'progressive' });
+  await assert.rejects(caseCoverage(host, { id: 'corpus-other' }), {
+    code: 'invalid_record',
+    remedy: 'Run pm list --all --type CaseModel and use a model ID',
+  });
+});

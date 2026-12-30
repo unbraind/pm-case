@@ -37,31 +37,13 @@ You can also run the host through either package runner in an initialized tracke
 
 For a global SDK installation, choose `npm i -g @unbrained/pm-case` or `bun add -g @unbrained/pm-case`. Activate the extension separately in each tracker where you use its commands.
 
-## Commands
+## Try a model
 
-Every command defaults to TOON and accepts `--json`. Inputs are inline JSON or `--input -`; they are never executable expressions. Package `--budget` controls the entire response, defaulting to 1600 estimated tokens (`ceil(final UTF-8 bytes / 4)`), with a 32 KiB ceiling. This is a byte estimate, not provider token accounting.
+Run this after either install, in the same project. You need `jq` to copy IDs from the JSON replies. The source references and digests are synthetic. Replace them with reviewed snapshots for real work.
 
-| Command | Example | Result |
-| --- | --- | --- |
-| create | `pm case create --id suite --input - --op birth` | Immutable model and original operation receipt |
-| propose | `pm case propose suite --max-cases 32` | Deterministic cover, exact denominator and revision-bound proposal digest |
-| select | `pm case select suite --proposal DIGEST --max-cases 32 --revision HASH --op plan` | Persist the exact recomputed proposal |
-| record | `pm case record suite --input - --revision HASH --op run-1` | Append one reported pass, fail or unresolved observation |
-| coverage | `pm case coverage suite --budget 8192 --json` | Planned and observed coverage, uncovered and excluded tuples |
-| explain | `pm case explain suite --tuple TUPLE_DIGEST` | Feasibility, full assignment witness and selected case identities |
-| packet | `pm case packet suite --limit 5 --budget 1600` | Resume page with all denominators, conflicts and unknown-state counts |
-
-Use `packet --cursor CURSOR --limit 5` for subsequent pages. Cursors bind the owner revision, ordering and page size. A changed revision or query refuses with `stale_cursor`. Each page reports total, returned, omitted, previously returned and remaining rows. `output_complete` means the current envelope contains the entire scope; the last page can still omit earlier rows. `next_cursor: null` means there are no later rows.
-
-The page size is an upper limit. If the rows do not fit the token budget, the packet returns as many whole rows as fit and a cursor for the rest, so `returned` can be lower than `--limit`. Continue with the same `--limit`. Only a budget that is too small for one row is refused, with the budget that this row needs.
-
-The host classifies `case propose`, `case coverage`, `case explain` and `case packet` as read surfaces. All four accept `--output-budget`. Packet also accepts `--output-limit` as its page size. Case protects the complete evidence in each producer envelope and refuses generic projections and conflicting native/package options. Resume a packet using its `next_cursor` and the package `--cursor` flag. The host rejects that producer token under `--output-cursor`.
-
-The host refuses universal read-output controls on `case create`, `case select` and `case record` with `read_output_surface_unsupported` (exit 2). Use the package `--budget` for pre-write receipt fitting or a complete read envelope. Except for packet, whose page gets shorter first, a small budget returns a measured `minimum_usable_budget`. A null minimum requires a narrower query. Large coverage or proposal results can require a larger budget, fewer proposed cases, or the paginated packet.
-
-Create input example (the references below are synthetic; replace them with reviewed public source snapshots):
-
-```json
+```sh
+export PATH="$PWD/node_modules/.bin:$PATH"
+cat > model.json <<'JSON'
 {
   "title": "Output compatibility",
   "model": {
@@ -77,11 +59,51 @@ Create input example (the references below are synthetic; replace them with revi
   },
   "related": []
 }
+JSON
+pm case create --id suite --input - --op birth < model.json
+pm case propose suite --max-cases 32 --json > plan.json
+pm case select suite --proposal "$(jq -r '.data.proposal' plan.json)" \
+  --max-cases 32 --revision "$(jq -r '.revision' plan.json)" --op plan --json > selection.json
 ```
+
+Record the outcome from your harness using a selected case ID. This example records an unresolved outcome because no test ran.
+
+```sh
+jq --slurpfile plan plan.json '{
+  outcome: {
+    execution_id: "run-1", case_id: $plan[0].data.cases[0].case_id,
+    subject_digest: .model.subject_digest,
+    oracle_digest: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    result: "unresolved", reason: "No test run yet",
+    source_refs: .model.factors[0].source_refs,
+    observed_at: "2026-12-30T10:00:00+05:45", recorder: "demo"
+  }
+}' model.json > outcome.json
+pm case record suite --input - --revision "$(jq -r '.revision' selection.json)" --op run-1 < outcome.json
+pm case coverage suite --budget 8192 --json > coverage.json
+pm case explain suite --tuple "$(jq -r '.data.gaps[0].tuple_id' coverage.json)"
+pm case packet suite --limit 5 --budget 1600
+```
+
+Use `pm list --all --type CaseModel` to find model IDs. The tracker may add an ID prefix. A deleted owner no longer works with case commands. Closing a model changes its tracker status. Its coverage and revision-checked case operations remain available.
+
+## Command options
+
+Every command defaults to TOON and accepts `--json`. Pass inline JSON or read it from stdin with `--input -`. The output budget defaults to 1600 estimated tokens (UTF-8 bytes divided by four, rounded up), with a 32 KiB ceiling.
+
+Use `packet --cursor CURSOR --limit 5` for subsequent pages. Cursors bind the owner revision, ordering and page size. A changed revision or query refuses with `stale_cursor`. Each page reports total, returned, omitted, previously returned and remaining rows. `output_complete` means the current envelope contains the entire scope; the last page can still omit earlier rows. `next_cursor: null` means there are no later rows.
+
+The page size is an upper limit. If the rows do not fit the token budget, the packet returns as many whole rows as fit and a cursor for the rest, so `returned` can be lower than `--limit`. Continue with the same `--limit`. Only a budget that is too small for one row is refused, with the budget that this row needs.
+
+The host classifies `case propose`, `case coverage`, `case explain` and `case packet` as read surfaces. All four accept `--output-budget`. Packet also accepts `--output-limit` as its page size. Case protects the complete evidence in each producer envelope and refuses generic projections and conflicting native/package options. Resume a packet using its `next_cursor` and the package `--cursor` flag. The host rejects that producer token under `--output-cursor`.
+
+The host refuses universal read-output controls on `case create`, `case select` and `case record` with `read_output_surface_unsupported` (exit 2). Use the package `--budget` for pre-write receipt fitting or a complete read envelope. Except for packet, whose page gets shorter first, a small budget returns a measured `minimum_usable_budget`. A null minimum requires a narrower query. Large coverage or proposal results can require a larger budget, fewer proposed cases, or the paginated packet.
 
 A constraint is `{assignment: {factor_id: value_id}, rationale, source_refs}`. It forbids every full assignment containing that partial assignment. Mandatory cases must assign every factor and satisfy all constraints. A tuple is feasible only if some valid full assignment contains it. Model edits create a new owner with an optional exact `predecessor` source reference; observations never transfer implicitly.
 
-Record input is `{outcome: {...}}`. Required outcome fields are `execution_id`, `case_id`, `subject_digest`, `oracle_digest`, `result` (`pass`, `fail`, `unresolved`), `reason`, nonempty `source_refs`, ISO `observed_at`, and `recorder`; `evidence_grade` is always `reported`. Copy the selected case ID and exact model subject. Distinct executions retain distinct IDs. The first recorded oracle establishes the coverage comparison scope; different oracle digests remain visible as incomparable executions. An unresolved observation does not contribute execution coverage. Passing and failing observations both witness execution; a case can appear in both counts, and its conflict remains explicit.
+Record input is `{outcome: {...}}`. Required outcome fields are `execution_id`, `case_id`, `subject_digest`, `oracle_digest`, `result` (`pass`, `fail`, `unresolved`), `reason`, nonempty `source_refs`, ISO `observed_at` with `Z` or a numeric offset, and `recorder`; `evidence_grade` is always `reported`. Copy the selected case ID and exact model subject. Distinct executions retain distinct IDs. The first recorded oracle establishes the coverage comparison scope; different oracle digests remain visible as incomparable executions. An unresolved observation does not contribute execution coverage. Passing and failing observations both witness execution; a case can appear in both counts, and its conflict remains explicit.
+
+The PM CLI stdio server (`pm-mcp`) exposes core item tools in PM CLI 2026.12.29. Use `pm case` or the SDK for case operations.
 
 ## SDK
 
