@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027.1.1 - 2027-01-01
+
+### Dependencies
+
+- Bump jscpd ([#135](https://github.com/unbraind/pm-case/pull/135))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#133](https://github.com/unbraind/pm-case/pull/133))
+- Bump the pm-toolchain group with 3 updates ([#134](https://github.com/unbraind/pm-case/pull/134))
+
 ## 2026.12.31 - 2026-12-31
 
 ### Dependencies
