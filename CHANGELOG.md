@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### Other
+### Security
 
 - Use a patched glob in the coverage tool ([pm-case-glob-15](https://github.com/unbraind/pm-case/blob/main/.agents/pm/chores/pm-case-glob-15.toon))
 
